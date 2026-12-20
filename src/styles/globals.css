@@ -90,118 +90,95 @@ html {
 }
 
 /* ============================================
-   PIXEL ART / MINECRAFT AESTHETIC STYLES
+   BRUTALIST / TERMINAL AESTHETIC
+   Raw, high-contrast, no soft edges
    ============================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
-.pixel-font {
-  font-family: 'Press Start 2P', 'Courier New', monospace;
-  text-rendering: optimizeSpeed;
+/* Sharp pixelated images - no antialiasing */
+.pixel-sharp {
   image-rendering: pixelated;
-  -webkit-font-smoothing: none;
-  -moz-osx-font-smoothing: grayscale;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
 }
 
-.pixel-dither {
-  filter: contrast(1.1) saturate(0.9);
-  image-rendering: pixelated;
+/* Monospace stack for headlines */
+.mono-stack {
+  font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
+  font-weight: 900;
+  letter-spacing: -0.03em;
 }
 
-.text-shadow-pixel {
-  text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8),
-               0 0 20px rgba(251, 191, 36, 0.5);
-}
-
-.pixel-text-shadow {
-  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
-}
-
-.pixel-button {
-  position: relative;
+/* Brutal buttons - hard edges, no shadows */
+.brutal-button {
   display: inline-block;
-  padding: 1rem 2.5rem;
-  border: 4px solid;
-  transition: all 0.1s;
+  padding: 1.25rem 2.5rem;
+  border: 3px solid currentColor;
+  font-weight: 700;
   text-decoration: none;
-  image-rendering: pixelated;
-  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
 }
 
-.pixel-button:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
+.brutal-button:hover {
+  transform: translate(-2px, -2px);
 }
 
-.pixel-button:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px rgba(0, 0, 0, 0.8);
+.brutal-button:active {
+  transform: translate(0, 0);
 }
 
-.pixel-button-primary {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-  border-color: #d97706;
+.brutal-button-primary {
+  background: #fbbf24;
+  color: #000;
+  border-color: #000;
+}
+
+.brutal-button-primary:hover {
+  background: #fff;
+}
+
+.brutal-button-ghost {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+}
+
+.brutal-button-ghost:hover {
+  background: #fff;
   color: #000;
 }
 
-.pixel-button-secondary {
-  background: transparent;
-  border-color: #78716c;
-  color: #fff;
+.brutal-button-black {
+  background: #000;
+  color: #fbbf24;
+  border-color: #000;
 }
 
-.pixel-button-secondary:hover {
-  border-color: #fbbf24;
-  background: rgba(251, 191, 36, 0.1);
+.brutal-button-black:hover {
+  background: #1a1a1a;
+  box-shadow: 0 0 0 3px #000;
 }
 
-.pixel-button-large {
-  padding: 1.5rem 3.5rem;
-  border-width: 6px;
-  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.8);
+/* CRT scanline effect */
+.scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
 }
 
-.pixel-card {
-  background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
-  border: 3px solid #3f3f3f;
-  box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.6);
-  transition: all 0.2s;
-  image-rendering: pixelated;
+/* Dither pattern utilities */
+.dither-light {
+  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23fff' fill-opacity='0.1'/%3E%3C/svg%3E");
+  background-size: 4px 4px;
 }
 
-.pixel-card:hover {
-  border-color: #fbbf24;
-  box-shadow: 6px 6px 0px rgba(251, 191, 36, 0.3);
-}
-
-.pixel-box {
-  border: 3px solid #000;
-  box-shadow: inset 2px 2px 0px rgba(255, 255, 255, 0.3),
-              inset -2px -2px 0px rgba(0, 0, 0, 0.5);
-  image-rendering: pixelated;
-}
-
-.pixel-glow {
-  animation: pixel-glow 2s ease-in-out infinite;
-}
-
-@keyframes pixel-glow {
-  0%, 100% {
-    text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8),
-                 0 0 20px rgba(251, 191, 36, 0.5);
-  }
-  50% {
-    text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8),
-                 0 0 30px rgba(251, 191, 36, 0.8);
-  }
-}
-
-.pixel-number-shake {
-  animation: pixel-shake 0.5s ease-in-out;
-}
-
-@keyframes pixel-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+.dither-dark {
+  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23000' fill-opacity='0.3'/%3E%3C/svg%3E");
+  background-size: 4px 4px;
 }
