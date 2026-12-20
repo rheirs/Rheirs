@@ -8,6 +8,7 @@ import ViewTracker from '@/features/sections/components/ViewTracker'
 import ReportButton from '@/features/sections/components/ReportButton'
 import ShareButton from '@/features/sections/components/ShareButton'
 import BookmarkButton from '@/shared/components/BookmarkButton'
+import { checkAdminRole } from '@/shared/lib/auth/admin-auth'
 
 import TextBlock from '@/features/sections/components/blocks/TextBlock'
 import ImageBlock from '@/features/sections/components/blocks/ImageBlock'
@@ -25,7 +26,7 @@ export const revalidate = 60
 
 
 interface PageProps {
-  params: { username: string; section: string }
+  params: Promise<{ username: string; section: string }>
 }
 
 async function getProfileAndSection(username: string, sectionSlug: string) {
@@ -47,10 +48,7 @@ async function getProfileAndSection(username: string, sectionSlug: string) {
     .eq('visible', true)
     .order('position')
 
-  const sections = (sectionsData?.map(s => ({
-    ...s,
-    blocks: Array.isArray(s.blocks) ? s.blocks : []
-  })) as unknown as Section[]) || []
+  const sections = (sectionsData as Section[]) || []
   const activeSection = sections.find(
     s => matchesSlug(s.title, sectionSlug)
   )
@@ -61,7 +59,7 @@ async function getProfileAndSection(username: string, sectionSlug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { username, section: sectionSlug } = params
+  const { username, section: sectionSlug } = await params
   const data = await getProfileAndSection(username, sectionSlug)
 
   if (!data) {
@@ -78,6 +76,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const pageUrl = `${SITE_URL}/${username}/${sectionSlug}`
   const ogImage = `${SITE_URL}/${username}/${sectionSlug}/opengraph-image`
 
+  // NSFW content should not be indexed by search engines
+  // This includes every section of an adult profile, flagged or not.
   const isAdult = !!activeSection.is_nsfw || !!profile.is_nsfw
   const robotsDirective = isAdult
     ? 'noindex, nofollow'
@@ -119,7 +119,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function SectionPage({ params }: PageProps) {
-  const { username, section: sectionSlug } = params
+  const { username, section: sectionSlug } = await params
   const data = await getProfileAndSection(username, sectionSlug)
 
   if (!data) {
@@ -132,6 +132,10 @@ export default async function SectionPage({ params }: PageProps) {
   const name = profile.display_name || profile.username
   const pageUrl = `${SITE_URL}/${username}/${sectionSlug}`
 
+  const adminCheck = await checkAdminRole()
+  const userIsAdmin = adminCheck.isAdmin
+
+  // JSON-LD structured data for the specific section
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SectionPage',
@@ -195,7 +199,7 @@ export default async function SectionPage({ params }: PageProps) {
                   title={activeSection.title} 
                   username={username}
                 />
-                <ReportButton sectionId={activeSection.id} sectionTitle={activeSection.title} />
+                <ReportButton sectionId={activeSection.id} userId={profile.id} />
               </div>
             </div>
           </div>
@@ -215,23 +219,23 @@ export default async function SectionPage({ params }: PageProps) {
                 .map((block) => {
                   switch (block.type) {
                     case 'text':
-                      return <TextBlock key={block.id} content={block.content} />
+                      return <TextBlock key={block.id} block={block} />
                     case 'image':
-                      return <ImageBlock key={block.id} content={block.content} />
+                      return <ImageBlock key={block.id} block={block} />
                     case 'gallery':
-                      return <GalleryBlock key={block.id} content={block.content} />
+                      return <GalleryBlock key={block.id} block={block} />
                     case 'carousel':
-                      return <CarouselBlock key={block.id} content={block.content} />
+                      return <CarouselBlock key={block.id} block={block} />
                     case 'quote':
-                      return <QuoteBlock key={block.id} content={block.content} />
+                      return <QuoteBlock key={block.id} block={block} />
                     case 'divider':
-                      return <DividerBlock key={block.id} content={block.content} />
+                      return <DividerBlock key={block.id} block={block} />
                     case 'links':
-                      return <LinksBlock key={block.id} content={block.content} />
+                      return <LinksBlock key={block.id} block={block} />
                     case 'audio':
-                      return <AudioBlock key={block.id} content={block.content} />
+                      return <AudioBlock key={block.id} block={block} />
                     case 'embed':
-                      return <EmbedBlock key={block.id} content={block.content} />
+                      return <EmbedBlock key={block.id} block={block} />
                     default:
                       return null
                   }
@@ -249,7 +253,7 @@ export default async function SectionPage({ params }: PageProps) {
           </div>
         </div>
 
-        <ViewTracker sectionId={activeSection.id} profileId={profile.id} />
+        <ViewTracker sectionId={activeSection.id} />
       </div>
     </>
   )

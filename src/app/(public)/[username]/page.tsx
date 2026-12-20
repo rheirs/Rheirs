@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     }
   }
 
-  const { profile, sections } = data
+  const { profile, sections, categories, bookmarks } = data
   const name = profile.display_name || profile.username
   const isAdult = !!profile.is_nsfw
   const labelText = (profile.labels || []).join(', ')
@@ -119,7 +119,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
     notFound()
   }
 
-  const { profile, sections } = data
+  const { profile, sections, categories, bookmarks } = data
   const name = profile.display_name || profile.username
   const profileUrl = `${SITE_URL}/${profile.username}`
   const isAdult = !!profile.is_nsfw
@@ -187,7 +187,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
           }}
         />
       ) : (
-        <ProfileCard profile={profile} sectionsCount={sections.length} />
+        <ProfileCard profile={profile} sections={sections} categories={categories} bookmarks={bookmarks} />
       )}
     </>
   )

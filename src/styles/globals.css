@@ -10,6 +10,16 @@
   body {
     @apply bg-black text-white;
   }
+
+  /* One visible focus style everywhere (keyboard only). */
+  :focus-visible {
+    outline: 2px solid #7c9cff;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(124, 156, 255, 0.35);
+  }
 }
 
 /* Smooth scroll behavior */
@@ -24,16 +34,16 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #0a0a0a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: #3d3d3d;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #565656;
 }
 
 /* Animations */
@@ -54,7 +64,7 @@ html {
 
 /* Prose styles for content blocks */
 .prose {
-  @apply text-gray-800 leading-relaxed;
+  @apply text-gray-300 leading-relaxed;
 }
 
 .prose p {
@@ -78,107 +88,13 @@ html {
 }
 
 .prose a {
-  @apply text-blue-600 hover:underline;
+  @apply text-blue-400 hover:underline;
 }
 
 .prose code {
-  @apply bg-gray-100 px-1 py-0.5 rounded text-sm;
+  @apply bg-gray-800 px-1 py-0.5 rounded text-sm;
 }
 
 .prose blockquote {
-  @apply border-l-4 border-gray-300 pl-4 italic;
-}
-
-/* ============================================
-   BRUTALIST / TERMINAL AESTHETIC
-   Raw, high-contrast, no soft edges
-   ============================================ */
-
-/* Sharp pixelated images - no antialiasing */
-.pixel-sharp {
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: crisp-edges;
-}
-
-/* Monospace stack for headlines */
-.mono-stack {
-  font-family: 'Courier New', 'Consolas', 'Monaco', monospace;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-}
-
-/* Brutal buttons - hard edges, no shadows */
-.brutal-button {
-  display: inline-block;
-  padding: 1.25rem 2.5rem;
-  border: 3px solid currentColor;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.brutal-button:hover {
-  transform: translate(-2px, -2px);
-}
-
-.brutal-button:active {
-  transform: translate(0, 0);
-}
-
-.brutal-button-primary {
-  background: #fbbf24;
-  color: #000;
-  border-color: #000;
-}
-
-.brutal-button-primary:hover {
-  background: #fff;
-}
-
-.brutal-button-ghost {
-  background: transparent;
-  color: #fff;
-  border-color: #fff;
-}
-
-.brutal-button-ghost:hover {
-  background: #fff;
-  color: #000;
-}
-
-.brutal-button-black {
-  background: #000;
-  color: #fbbf24;
-  border-color: #000;
-}
-
-.brutal-button-black:hover {
-  background: #1a1a1a;
-  box-shadow: 0 0 0 3px #000;
-}
-
-/* CRT scanline effect */
-.scanlines {
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.15),
-    rgba(0, 0, 0, 0.15) 1px,
-    transparent 1px,
-    transparent 2px
-  );
-  pointer-events: none;
-}
-
-/* Dither pattern utilities */
-.dither-light {
-  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23fff' fill-opacity='0.1'/%3E%3C/svg%3E");
-  background-size: 4px 4px;
-}
-
-.dither-dark {
-  background-image: url("data:image/svg+xml,%3Csvg width='4' height='4' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23000' fill-opacity='0.3'/%3E%3C/svg%3E");
-  background-size: 4px 4px;
+  @apply border-l-4 border-gray-700 pl-4 italic;
 }

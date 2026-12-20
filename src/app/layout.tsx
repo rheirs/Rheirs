@@ -1,6 +1,6 @@
 import '@/styles/globals.css'
 import type { Metadata } from 'next'
-import { Caveat } from 'next/font/google'
+import { Caveat, Inter } from 'next/font/google'
 import Navbar from '@/shared/components/Navbar'
 import { ToastProvider } from '@/shared/components/Toast'
 import SmoothScroll from '@/shared/components/SmoothScroll'
@@ -9,6 +9,12 @@ import FloatingAudioPlayer from '@/shared/components/FloatingAudioPlayer'
 import UploadProgressBar from '@/shared/components/UploadProgressBar'
 import { SITE_URL } from '@/shared/lib/site-url'
 import { SITE_TITLE, SITE_DESCRIPTION } from '@/shared/constants/site-copy'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
 
 const caveat = Caveat({
   subsets: ['latin'],
@@ -92,7 +98,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={caveat.variable}>
+    <html lang="en" className={`${inter.variable} ${caveat.variable}`}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#0a0a0a" />
@@ -100,7 +106,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
-      <body>
+      <body className="font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}

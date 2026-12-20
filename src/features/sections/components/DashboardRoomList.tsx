@@ -175,7 +175,7 @@ export default function DashboardRoomList({
                   <span className="flex items-center gap-2">
                     <span className="block truncate font-medium text-white">{title}</span>
                     {section.is_nsfw && (
-                      <span className="flex shrink-0 items-center gap-0.5 rounded border border-red-500/30 bg-red-500/20 px-1.5 py-0.5 text-[10px] text-red-300">
+                      <span className="flex shrink-0 items-center gap-0.5 rounded border border-red-500/30 bg-red-500/20 px-1.5 py-0.5 text-xs text-red-300">
                         <ShieldAlert size={10} aria-hidden="true" />
                         18+
                       </span>

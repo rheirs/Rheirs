@@ -193,13 +193,13 @@ export default function BlockSectionEditor({
               {edit.title || section.title}
             </span>
             {isAutoSaving && (
-              <span className="flex items-center gap-1 text-[10px] text-blue-400 shrink-0">
+              <span className="flex items-center gap-1 text-xs text-blue-400 shrink-0">
                 <div className="h-1.5 w-1.5 bg-blue-400 rounded-full animate-pulse" />
                 Saving...
               </span>
             )}
             {!isAutoSaving && justSaved && (
-              <span className="flex items-center gap-1 text-[10px] text-green-400 shrink-0">
+              <span className="flex items-center gap-1 text-xs text-green-400 shrink-0">
                 <Check size={12} />
                 Saved
               </span>
@@ -211,13 +211,13 @@ export default function BlockSectionEditor({
         {/* Status indicators and actions - wrap on mobile */}
         <div className="flex items-center gap-2 sm:gap-3 order-3 w-full sm:w-auto flex-wrap sm:flex-nowrap">
           {edit.visible ? (
-            <span className="flex items-center gap-1 text-[10px] text-green-400 bg-green-500/10 px-2 py-1 rounded shrink-0">
+            <span className="flex items-center gap-1 text-xs text-green-400 bg-green-500/10 px-2 py-1 rounded shrink-0">
               <Globe size={10} />
               Public
             </span>
           ) : (
             <>
-              <span className="flex items-center gap-1 text-[10px] text-gray-300 bg-gray-500/10 px-2 py-1 rounded shrink-0">
+              <span className="flex items-center gap-1 text-xs text-gray-300 bg-gray-500/10 px-2 py-1 rounded shrink-0">
                 Only you can see this
               </span>
               <button
@@ -607,8 +607,8 @@ function BlockEditor({
             className="shrink-0 text-gray-600 text-xs flex flex-col items-center w-6 cursor-grab active:cursor-grabbing"
             title="Drag to reorder block"
           >
-            <div className="text-[10px]">⠿</div>
-            <div className="text-[8px] -mt-1">drag</div>
+            <div className="text-xs">⠿</div>
+            <div className="text-xs -mt-1">drag</div>
           </div>
           <span className="text-xs text-gray-500 uppercase">{block.type}</span>
         </div>
@@ -801,7 +801,7 @@ function BlockEditor({
                 Auto-detect
               </button>
             </div>
-            <p className="text-[10px] text-gray-600">
+            <p className="text-xs text-gray-600">
               Supports YouTube, Spotify, Twitter, Vimeo, SoundCloud, CodePen, and more
             </p>
           </div>
@@ -857,7 +857,7 @@ function BlockEditor({
                 className="ui-field font-mono text-xs"
                 rows={4}
               />
-              <p className="text-[10px] text-gray-600">
+              <p className="text-xs text-gray-600">
                 Paste custom iframe HTML. Will be sanitized for security.
               </p>
             </div>
@@ -1066,7 +1066,7 @@ function BlockEditor({
 
             return (
               <>
-                <p className="text-[11px] text-gray-500">Drag thumbnails to rearrange the gallery order</p>
+                <p className="text-xs text-gray-500">Drag thumbnails to rearrange the gallery order</p>
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {rawImgs.map((img, idx) => (
                     <div
@@ -1134,7 +1134,7 @@ function BlockEditor({
                         </button>
                       </div>
                       {img.caption && (
-                        <div className="absolute bottom-1 left-1 right-1 bg-black/80 text-white text-[10px] px-1 py-0.5 rounded truncate">
+                        <div className="absolute bottom-1 left-1 right-1 bg-black/80 text-white text-xs px-1 py-0.5 rounded truncate">
                           {img.caption}
                         </div>
                       )}
@@ -1339,7 +1339,7 @@ function BlockEditor({
 
             return (
               <>
-                <p className="text-[11px] text-gray-500 mb-2">Drag thumbnails to rearrange the carousel order</p>
+                <p className="text-xs text-gray-500 mb-2">Drag thumbnails to rearrange the carousel order</p>
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {rawImgs.map((img, idx) => (
                     <div
@@ -1411,7 +1411,7 @@ function BlockEditor({
                         </button>
                       </div>
                       {img.caption && (
-                        <div className="absolute bottom-1 left-1 right-1 bg-black/80 text-white text-[10px] px-1 py-0.5 rounded truncate">
+                        <div className="absolute bottom-1 left-1 right-1 bg-black/80 text-white text-xs px-1 py-0.5 rounded truncate">
                           {img.caption}
                         </div>
                       )}

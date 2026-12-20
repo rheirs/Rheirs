@@ -78,12 +78,12 @@ export default function AvatarUploadDialog({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6">
+      <div className="bg-ink-raised border border-ink-line text-white rounded-xl max-w-md w-full p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-xl font-semibold">Upload Avatar</h3>
           <button
             onClick={handleClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-gray-500 hover:text-gray-300"
             disabled={uploading}
           >
             <X size={24} />
@@ -94,11 +94,11 @@ export default function AvatarUploadDialog({
           {!preview ? (
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-gray-300 rounded-lg p-8 hover:border-blue-500 transition-colors flex flex-col items-center gap-3"
+              className="w-full border-2 border-dashed border-ink-line-strong rounded-lg p-8 hover:border-blue-500 transition-colors flex flex-col items-center gap-3"
             >
               <Upload size={48} className="text-gray-400" />
               <div className="text-center">
-                <p className="text-gray-700 font-medium">Choose an image</p>
+                <p className="text-gray-300 font-medium">Choose an image</p>
                 <p className="text-sm text-gray-500">PNG, JPG, GIF up to 5MB</p>
               </div>
             </button>
@@ -108,12 +108,12 @@ export default function AvatarUploadDialog({
                 <img
                   src={preview}
                   alt="Avatar preview"
-                  className="w-full h-full object-cover rounded-full border-4 border-gray-200"
+                  className="w-full h-full object-cover rounded-full border-4 border-ink-line"
                 />
               </div>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="w-full px-4 py-2 border border-ink-line-strong rounded-lg hover:bg-gray-800 transition-colors"
                 disabled={uploading}
               >
                 Choose Different Image
@@ -132,7 +132,7 @@ export default function AvatarUploadDialog({
           {onSkip && !preview && (
             <button
               onClick={onSkip}
-              className="w-full px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+              className="w-full px-4 py-2 text-gray-400 hover:text-gray-200 transition-colors"
             >
               Skip for now
             </button>
@@ -142,7 +142,7 @@ export default function AvatarUploadDialog({
             <div className="flex gap-3 pt-4">
               <button
                 onClick={handleClose}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex-1 px-4 py-2 border border-ink-line-strong rounded-lg hover:bg-gray-800 transition-colors"
                 disabled={uploading}
               >
                 Cancel

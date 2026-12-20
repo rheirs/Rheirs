@@ -1,60 +1,70 @@
 'use client'
 
-import { useAudioPlayer } from '@/shared/contexts/AudioPlayerContext'
 import { Play, Pause, X } from 'lucide-react'
-import Image from 'next/image'
+import { useAudioPlayer } from '@/shared/contexts/AudioPlayerContext'
 
 export default function FloatingAudioPlayer() {
-  const { currentTrack, isPlaying, pause, resume, stop } = useAudioPlayer()
+  const { state, togglePlay, stop } = useAudioPlayer()
 
-  if (!currentTrack) {
-    return null
+  // Don't show if no audio is loaded
+  if (!state.audioUrl) return null
+
+  const formatTime = (seconds: number) => {
+    if (!seconds || !isFinite(seconds)) return '0:00'
+    const mins = Math.floor(seconds / 60)
+    const secs = Math.floor(seconds % 60)
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-40">
-      <div className="max-w-7xl mx-auto px-4 py-3">
-        <div className="flex items-center gap-4">
-          {currentTrack.coverUrl && (
-            <div className="relative w-12 h-12 rounded overflow-hidden bg-gray-200 flex-shrink-0">
-              <Image
-                src={currentTrack.coverUrl}
-                alt={currentTrack.title || 'Now playing'}
-                fill
-                className="object-cover"
-              />
+    <div className="fixed bottom-6 right-6 z-[100] animate-slideUp">
+      <div className="flex items-center gap-3 bg-gradient-to-br from-gray-900 to-black border border-gray-700 rounded-full px-4 py-3 shadow-2xl backdrop-blur-sm">
+        {state.audioCoverUrl && (
+          <img
+            src={state.audioCoverUrl}
+            alt="Album cover"
+            className="w-12 h-12 rounded-full object-cover shrink-0"
+          />
+        )}
+
+        <div className="flex flex-col min-w-0 max-w-[200px]">
+          {state.audioTitle && (
+            <div className="text-sm font-medium text-white truncate">
+              {state.audioTitle}
             </div>
           )}
-
-          <div className="flex-1 min-w-0">
-            {currentTrack.title && (
-              <div className="font-semibold text-gray-900 truncate">
-                {currentTrack.title}
-              </div>
-            )}
-            {currentTrack.artist && (
-              <div className="text-sm text-gray-600 truncate">
-                {currentTrack.artist}
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={isPlaying ? pause : resume}
-              className="w-10 h-10 flex items-center justify-center bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
-            >
-              {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
-            </button>
-
-            <button
-              onClick={stop}
-              className="w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              <X size={20} />
-            </button>
+          {state.audioArtist && (
+            <div className="text-xs text-gray-400 truncate">
+              {state.audioArtist}
+            </div>
+          )}
+          {!state.audioTitle && !state.audioArtist && (
+            <div className="text-sm text-gray-400">Playing audio...</div>
+          )}
+          <div className="text-xs text-gray-600">
+            {formatTime(state.currentTime)} / {formatTime(state.duration)}
           </div>
         </div>
+
+        <button
+          onClick={togglePlay}
+          className="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition shrink-0"
+          aria-label={state.isPlaying ? 'Pause' : 'Play'}
+        >
+          {state.isPlaying ? (
+            <Pause size={16} className="text-white" fill="white" />
+          ) : (
+            <Play size={16} className="text-white ml-0.5" fill="white" />
+          )}
+        </button>
+
+        <button
+          onClick={stop}
+          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition text-gray-400 hover:text-white shrink-0"
+          aria-label="Stop"
+        >
+          <X size={14} />
+        </button>
       </div>
     </div>
   )

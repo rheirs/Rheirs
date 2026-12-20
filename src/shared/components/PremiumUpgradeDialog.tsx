@@ -176,7 +176,7 @@ export default function PremiumUpgradeDialog({
                       <div className="text-xs text-gray-500 leading-snug">{detail}</div>
                     </div>
                     {isFocus && (
-                      <span className="absolute -top-2 right-3 rounded-full bg-purple-600 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                      <span className="absolute -top-2 right-3 rounded-full bg-purple-600 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                         Unlocks this
                       </span>
                     )}
@@ -196,7 +196,7 @@ export default function PremiumUpgradeDialog({
                 <div className="mt-1 text-xs text-gray-600">Billed monthly</div>
               </div>
               <div className="relative rounded-xl border border-purple-500/50 bg-gradient-to-br from-purple-500/10 to-pink-500/10 p-4 text-center">
-                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
                   Save 20%
                 </span>
                 <div className="text-xs uppercase tracking-wide text-gray-400 mb-1">Yearly</div>

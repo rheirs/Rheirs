@@ -85,13 +85,13 @@ export default function SectionCard({ section, compact = false }: Props) {
             />
             <div className="absolute top-2 right-2 flex gap-2">
               {isNew && (
-                <div className="px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase rounded flex items-center gap-1">
+                <div className="px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-xs font-bold uppercase rounded flex items-center gap-1">
                   <Sparkles size={10} className="fill-current" />
                   New
                 </div>
               )}
               {isUpdated && (
-                <div className="px-2 py-1 bg-blue-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase rounded flex items-center gap-1">
+                <div className="px-2 py-1 bg-blue-500/90 backdrop-blur-sm text-white text-xs font-bold uppercase rounded flex items-center gap-1">
                   <Sparkles size={10} className="fill-current" />
                   Updated
                 </div>
@@ -105,13 +105,13 @@ export default function SectionCard({ section, compact = false }: Props) {
             <ImageIcon className="w-12 h-12 text-gray-600" />
             <div className="absolute top-2 right-2 flex gap-2">
               {isNew && (
-                <div className="px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase rounded flex items-center gap-1">
+                <div className="px-2 py-1 bg-green-500/90 backdrop-blur-sm text-white text-xs font-bold uppercase rounded flex items-center gap-1">
                   <Sparkles size={10} className="fill-current" />
                   New
                 </div>
               )}
               {isUpdated && (
-                <div className="px-2 py-1 bg-blue-500/90 backdrop-blur-sm text-white text-[10px] font-bold uppercase rounded flex items-center gap-1">
+                <div className="px-2 py-1 bg-blue-500/90 backdrop-blur-sm text-white text-xs font-bold uppercase rounded flex items-center gap-1">
                   <Sparkles size={10} className="fill-current" />
                   Updated
                 </div>

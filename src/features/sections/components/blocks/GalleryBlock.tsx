@@ -1,113 +1,92 @@
 'use client'
 
-import Image from 'next/image'
 import { useState } from 'react'
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Block } from '@/shared/lib/types'
+import { sanitizeUrl } from '@/shared/lib/sanitize'
+import Lightbox from '@/shared/components/Lightbox'
 
-interface GalleryImage {
-  url: string
-  caption?: string
-  alt?: string
+interface Props {
+  block: Block
 }
 
-interface GalleryBlockProps {
-  content: {
-    images?: GalleryImage[]
+type AspectRatio = '1/1' | '3/2' | '3/4' | '16/9' | 'auto'
+
+export default function GalleryBlock({ block }: Props) {
+  const [lightboxOpen, setLightboxOpen] = useState(false)
+  const [lightboxIndex, setLightboxIndex] = useState(0)
+  
+  const images = block.content.images || []
+  const columns = block.content.columns || 3
+  const aspectRatio = (block.content.aspectRatio || 'auto') as AspectRatio
+
+  const getAspectRatioClass = (ratio: AspectRatio): string => {
+    switch (ratio) {
+      case '1/1': return 'aspect-square'
+      case '3/2': return 'aspect-[3/2]'
+      case '3/4': return 'aspect-[3/4]'
+      case '16/9': return 'aspect-video'
+      default: return ''
+    }
   }
-}
 
-export default function GalleryBlock({ content }: GalleryBlockProps) {
-  const { images = [] } = content
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
-
-  if (!images || images.length === 0) {
-    return null
+  const getColumnsClass = (cols: number): string => {
+    switch (cols) {
+      case 2: return 'md:grid-cols-2'
+      case 3: return 'md:grid-cols-2 lg:grid-cols-3'
+      case 4: return 'md:grid-cols-2 lg:grid-cols-4'
+      default: return 'md:grid-cols-3'
+    }
   }
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index)
-    document.body.style.overflow = 'hidden'
+    setLightboxOpen(true)
   }
 
-  const closeLightbox = () => {
-    setLightboxIndex(null)
-    document.body.style.overflow = ''
-  }
-
-  const goToPrevious = () => {
-    if (lightboxIndex !== null && lightboxIndex > 0) {
-      setLightboxIndex(lightboxIndex - 1)
-    }
-  }
-
-  const goToNext = () => {
-    if (lightboxIndex !== null && lightboxIndex < images.length - 1) {
-      setLightboxIndex(lightboxIndex + 1)
-    }
+  if (images.length === 0) {
+    return null
   }
 
   return (
     <>
-      <div className="gallery-block grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 ${getColumnsClass(columns)} gap-4 auto-rows-max`}>
         {images.map((image, index) => (
-          <button
-            key={index}
+          <div
+            key={image.url}
+            className={`overflow-hidden border border-gray-800 hover:border-gray-700 transition flex flex-col cursor-pointer group ${
+              aspectRatio !== 'auto' ? getAspectRatioClass(aspectRatio) : ''
+            }`}
             onClick={() => openLightbox(index)}
-            className="relative aspect-square overflow-hidden rounded-lg bg-gray-100 hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Image
-              src={image.url}
-              alt={image.alt || image.caption || `Gallery image ${index + 1}`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 50vw, 33vw"
-            />
-          </button>
+            <div className="w-full flex-1 overflow-hidden relative">
+              <img
+                src={sanitizeUrl(image.url)}
+                alt={image.caption || `Gallery image ${index + 1}`}
+                className={`w-full h-full group-hover:opacity-90 transition duration-300 ${
+                  aspectRatio === 'auto' ? 'object-contain max-h-96' : 'object-cover'
+                }`}
+              />
+              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/20">
+                <span className="text-white text-xs bg-black/70 px-2 py-1 rounded">
+                  Click to view
+                </span>
+              </div>
+            </div>
+            {image.caption && (
+              <div className="p-3 bg-black border-t border-gray-800 text-sm text-gray-400">
+                {image.caption}
+              </div>
+            )}
+          </div>
         ))}
       </div>
 
-      {lightboxIndex !== null && (
-        <div className="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center">
-          <button
-            onClick={closeLightbox}
-            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
-          >
-            <X size={32} />
-          </button>
-
-          {lightboxIndex > 0 && (
-            <button
-              onClick={goToPrevious}
-              className="absolute left-4 text-white hover:text-gray-300 z-10"
-            >
-              <ChevronLeft size={48} />
-            </button>
-          )}
-
-          {lightboxIndex < images.length - 1 && (
-            <button
-              onClick={goToNext}
-              className="absolute right-4 text-white hover:text-gray-300 z-10"
-            >
-              <ChevronRight size={48} />
-            </button>
-          )}
-
-          <div className="max-w-6xl max-h-screen p-8">
-            <Image
-              src={images[lightboxIndex].url}
-              alt={images[lightboxIndex].alt || images[lightboxIndex].caption || ''}
-              width={1920}
-              height={1080}
-              className="max-w-full max-h-full object-contain"
-            />
-            {images[lightboxIndex].caption && (
-              <p className="text-white text-center mt-4">
-                {images[lightboxIndex].caption}
-              </p>
-            )}
-          </div>
-        </div>
+      {lightboxOpen && (
+        <Lightbox
+          images={images}
+          initialIndex={lightboxIndex}
+          onClose={() => setLightboxOpen(false)}
+        />
       )}
     </>
   )

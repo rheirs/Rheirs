@@ -1,87 +1,478 @@
 'use client'
 
-import Image from 'next/image'
+import { useState, Suspense } from 'react'
 import Link from 'next/link'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import { User, Heart, EyeOff, Pencil, ArrowLeft } from 'lucide-react'
+import { Profile, ProfileCategory, Section } from '@/shared/lib/types'
+import { sanitizeUrl } from '@/shared/lib/sanitize'
+import { slugify } from '@/shared/lib/slug'
+import BlockSection from '@/features/sections/components/BlockSection'
+import ProfileTabs from './ProfileTabs'
+import ProfileHomeGrid from './ProfileHomeGrid'
+import ProfileMusicPill from './ProfileMusicPill'
+import NSFWTabContent from './NSFWTabContent'
+import { processProfileSections, ProfileSectionTab } from '../hooks/useProfileSections'
+import SectionCard from '@/features/sections/components/SectionCard'
+import PremiumBadge from '@/shared/components/PremiumBadge'
+import PremiumCrown from '@/shared/components/PremiumCrown'
+import ProfileBackgroundLayer from './ProfileBackgroundLayer'
+import {
+  getProfileBackgroundSlides,
+  normalizeBackgroundInterval,
+  visibleBackgroundSlides,
+} from '@/shared/lib/background-slides'
+import ProfileMenu from './ProfileMenu'
+import SectionCounts from '@/features/sections/components/SectionCounts'
+import { useIsProfileOwner } from '../hooks/useIsProfileOwner'
 
-interface Profile {
-  username: string
-  display_name?: string | null
-  bio?: string | null
-  avatar_url?: string | null
-  banner_url?: string | null
-}
+// Bookmarks display component for profile page
+function ProfileBookmarksTab({ bookmarks }: { bookmarks: any[] }) {
+  if (!bookmarks || bookmarks.length === 0) {
+    return (
+      <div className="text-center py-16">
+        <Heart className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+        <h3 className="text-2xl font-semibold text-gray-300 mb-2">
+          No bookmarks yet
+        </h3>
+        <p className="text-gray-500">
+          This user hasn't bookmarked any sections yet.
+        </p>
+      </div>
+    )
+  }
 
-interface ProfileCardProps {
-  profile: Profile
-  sectionsCount?: number
-  className?: string
-}
-
-export default function ProfileCard({
-  profile,
-  sectionsCount,
-  className = '',
-}: ProfileCardProps) {
   return (
-    <div className={`profile-card bg-white rounded-xl shadow-lg overflow-hidden ${className}`}>
-      {profile.banner_url && (
-        <div className="relative w-full h-32 bg-gradient-to-r from-blue-500 to-purple-600">
-          <Image
-            src={profile.banner_url}
-            alt="Profile banner"
-            fill
-            className="object-cover"
-          />
-        </div>
+    <div>
+      <div className="mb-6">
+        <p className="text-gray-400">
+          {bookmarks.length} bookmarked {bookmarks.length === 1 ? 'section' : 'sections'}
+        </p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {bookmarks.map((section) => (
+          <SectionCard key={section.id} section={section} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+interface Props {
+  profile: Profile
+  sections: Section[]
+  /**
+   * Owner-named categories (folders for sections). Optional: profiles without any
+   * look exactly as before.
+   */
+  categories?: ProfileCategory[]
+  /**
+   * When coming from a section-specific URL (e.g. /august/shaders),
+   * pass the section id to pre-select that tab without relying on
+   * the ?section= query param.
+   */
+  initialSectionId?: string
+  /**
+   * User's bookmarked sections (only provided if bookmarks_public is true)
+   */
+  bookmarks?: any[]
+}
+
+// Inner component uses useSearchParams — must be inside <Suspense>
+function ProfileCardInner({ profile, sections, categories = [], initialSectionId, bookmarks = [] }: Props) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const tabs = processProfileSections(sections)
+  
+  // Add bookmarks tab if user has public bookmarks enabled
+  const hasBookmarksTab = profile.bookmarks_public && bookmarks && bookmarks.length > 0
+  
+  // Debug logging
+  console.log('[ProfileCard] bookmarks_public:', profile.bookmarks_public)
+  console.log('[ProfileCard] bookmarks array:', bookmarks)
+  console.log('[ProfileCard] bookmarks length:', bookmarks?.length)
+  console.log('[ProfileCard] hasBookmarksTab:', hasBookmarksTab)
+  
+  // Categories: the tab bar shows each category as one tab that opens its rooms.
+  // Rooms outside any category stay as their own tabs. Needs two or more rooms,
+  // and a category only counts when it holds at least one public room.
+  const orderedCategories: ProfileCategory[] =
+    tabs.length >= 2 ? [...categories].sort((a, b) => a.position - b.position) : []
+  const categoryTabs = orderedCategories
+    .map((category) => ({
+      id: `__cat__${category.id}`,
+      title: category.name,
+      isCategoryTab: true,
+      roomTabs: tabs.filter((t) => t.section.profile_category_id === category.id),
+    }))
+    .filter((category) => category.roomTabs.length > 0)
+  const categorisedIds = new Set(categoryTabs.flatMap((c) => c.roomTabs.map((t) => t.id)))
+  const looseTabs = tabs.filter((t) => !categorisedIds.has(t.id))
+
+  // What the tab bar lists: loose rooms first, then categories
+  const barRoomTabs: any[] = categoryTabs.length > 0 ? [...looseTabs, ...categoryTabs] : tabs
+  const roomTabs = hasBookmarksTab
+    ? [...barRoomTabs, {
+        id: '__bookmarks__',
+        title: 'Bookmarks',
+        isBookmarksTab: true,
+        bookmarks
+      } as any]
+    : barRoomTabs
+
+  // Home view: with two or more rooms, the profile opens on a grid of room
+  // cards (the gallery card layout reused as navigation). A single room opens
+  // directly.
+  const showHome = tabs.length >= 2
+  const allTabs: any[] = showHome
+    ? [{ id: '__home__', title: 'Home', isHomeTab: true } as any, ...roomTabs]
+    : roomTabs
+
+  // Everything that can be opened, including rooms that live inside a category
+  // (they are not in the tab bar, but still have their own links)
+  const lookupTabs: any[] = [...allTabs, ...categoryTabs.flatMap((c) => c.roomTabs)]
+
+  // Priority: 1) initialSectionId prop (from /[username]/[section] route)
+  //           2) ?section=<slug> query param
+  //           3) ?category=<slug> query param
+  //           4) first tab
+  const resolveInitialSection = () => {
+    if (initialSectionId) {
+      const found = lookupTabs.find(t => t.id === initialSectionId)
+      if (found) return found.id
+    }
+    const slugParam = searchParams.get('section')
+    if (slugParam) {
+      if (slugParam === 'bookmarks' && hasBookmarksTab) {
+        return '__bookmarks__'
+      }
+      const found = lookupTabs.find(
+        t => !t.isBookmarksTab && !t.isHomeTab && !t.isCategoryTab && slugify(t.title) === slugParam
+      )
+      if (found) return found.id
+    }
+    const categoryParam = searchParams.get('category')
+    if (categoryParam) {
+      const found = categoryTabs.find(c => slugify(c.title) === categoryParam)
+      if (found) return found.id
+    }
+    return allTabs[0]?.id || ''
+  }
+
+  const [activeTabId, setActiveTabId] = useState<string>(resolveInitialSection)
+
+  // Owner-only "Edit this section" control (resolved client-side; see hook)
+  const isOwner = useIsProfileOwner(profile.user_id)
+
+  const activeTab = lookupTabs.find(t => t.id === activeTabId)
+
+  // A room inside a category keeps its category's tab highlighted
+  const parentCategory = categoryTabs.find((c) => c.roomTabs.some((t) => t.id === activeTabId))
+  const highlightedTabId = parentCategory ? parentCategory.id : activeTabId
+
+  // Only update the query param — do not navigate to the /[section] sub-route
+  // (that's for direct links / OG purposes). This keeps the profile page SPA-style.
+  const handleTabChange = (tabId: string) => {
+    setActiveTabId(tabId)
+    const tab = lookupTabs.find(t => t.id === tabId)
+    if (!tab) return
+
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('category')
+    if (tab.isHomeTab) {
+      // The clean profile URL is the home view
+      params.delete('section')
+    } else if (tab.isCategoryTab) {
+      params.delete('section')
+      params.set('category', slugify(tab.title))
+    } else {
+      params.set('section', tab.isBookmarksTab ? 'bookmarks' : slugify(tab.title))
+    }
+    const query = params.toString()
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false })
+  }
+
+  // Check if profile has background (slideshow slides, or the legacy single background)
+  // Free profiles show one static image; premium shows slideshows, GIFs and video.
+  const backgroundSlides = visibleBackgroundSlides(getProfileBackgroundSlides(profile), !!profile.is_premium)
+  const hasBackground = backgroundSlides.length > 0
+
+  // Glass overlay keeps text readable over any background, so every profile with one gets it
+  const useGlassEffect = hasBackground
+
+  // Check if should show NSFW warning (TODO: integrate with user settings)
+  const userAllowsNSFW = true // TODO: Get from user context/settings
+  const shouldShowNSFWWarning = profile.is_nsfw && !userAllowsNSFW
+  const [nsfwRevealed, setNsfwRevealed] = useState(false)
+
+  return (
+    <div className={`min-h-screen text-white relative ${useGlassEffect ? '' : 'bg-black'}`}>
+      {/* Profile Background Layer - Only for premium with background */}
+      {useGlassEffect && hasBackground && (
+        <ProfileBackgroundLayer
+          slides={backgroundSlides}
+          intervalSeconds={normalizeBackgroundInterval(profile.profile_background_interval_seconds)}
+          posterUrl={profile.profile_background_poster_url}
+          isNSFW={profile.background_is_nsfw || profile.is_nsfw || false}
+          profileNSFW={profile.is_nsfw || false}
+        />
       )}
 
-      <div className="p-6">
-        <div className="flex items-start gap-4">
-          <div className="relative w-20 h-20 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
-            {profile.avatar_url ? (
-              <Image
-                src={profile.avatar_url}
-                alt={profile.display_name || profile.username}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-2xl font-bold text-gray-400">
-                {(profile.display_name || profile.username).charAt(0).toUpperCase()}
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 min-w-0">
-            <h3 className="text-xl font-bold text-gray-900 truncate">
-              {profile.display_name || profile.username}
-            </h3>
-            <Link
-              href={`/${profile.username}`}
-              className="text-sm text-gray-600 hover:text-blue-600 transition-colors"
-            >
-              @{profile.username}
-            </Link>
-          </div>
-        </div>
-
-        {profile.bio && (
-          <p className="mt-4 text-gray-700 leading-relaxed">
-            {profile.bio}
-          </p>
-        )}
-
-        {typeof sectionsCount === 'number' && (
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900">{sectionsCount}</div>
-              <div className="text-sm text-gray-600">
-                {sectionsCount === 1 ? 'Section' : 'Sections'}
+      {/* NSFW Profile Warning Overlay */}
+      {shouldShowNSFWWarning && !nsfwRevealed && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm">
+          <div className="max-w-md mx-4">
+            <div className="bg-gray-900 rounded-2xl p-8 border-2 border-red-500/30 shadow-2xl">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-4 bg-red-500/20 rounded-full mb-4">
+                  <EyeOff size={48} className="text-red-400" />
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-3">
+                  NSFW Profile
+                </h2>
+                <p className="text-gray-300 mb-2">
+                  This profile has been marked as NSFW (Not Safe For Work) by its owner.
+                </p>
+                <p className="text-gray-400 text-sm mb-6">
+                  The profile may contain sensitive, mature, or explicit content.
+                </p>
+                <div className="flex gap-3 w-full">
+                  <button
+                    onClick={() => window.history.back()}
+                    className="flex-1 px-4 py-3 bg-gray-800 hover:bg-gray-700 text-white rounded-lg font-medium transition"
+                  >
+                    Go Back
+                  </button>
+                  <button
+                    onClick={() => setNsfwRevealed(true)}
+                    className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-500 text-white rounded-lg font-medium transition"
+                  >
+                    Continue Anyway
+                  </button>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Glass morphism container - only when premium with background */}
+      <div 
+        className={`max-w-4xl mx-auto relative ${
+          useGlassEffect 
+            ? '' 
+            : 'border-x border-gray-800 bg-black'
+        }`}
+        style={{ zIndex: 1 }}
+      >
+        {/* Banner - Only show when NOT using glass effect */}
+        {!useGlassEffect && (
+          <div className="h-56 w-full overflow-hidden relative">
+            {profile.banner_url ? (
+              // Regular banner image when no premium background
+              <img
+                src={sanitizeUrl(profile.banner_url)}
+                alt="Banner"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              // Default gradient when no banner
+              <div className="w-full h-full bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900" />
+            )}
+          </div>
+        )}
+
+        <div 
+          className={`border-b relative ${
+            useGlassEffect 
+              ? 'mt-40 pt-20 pb-6 px-8 border-white/10 bg-gray-900/20 backdrop-blur-sm rounded-t-[2rem]' 
+              : 'px-8 py-6 border-gray-800 bg-transparent'
+          }`}
+        >
+          {useGlassEffect ? (
+            <div className="flex flex-col items-center text-center">
+              {/* Avatar - absolutely positioned to float above container */}
+              <div className="absolute -top-16 left-1/2 -translate-x-1/2 z-30">
+                <div className="w-32 h-32 rounded-full border-4 bg-transparent border-white/10 flex items-center justify-center overflow-hidden relative">
+                  {profile.avatar_url ? (
+                    <img
+                      src={sanitizeUrl(profile.avatar_url)}
+                      alt={profile.display_name || profile.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-16 h-16 text-gray-400" />
+                  )}
+                </div>
+              </div>
+
+              <div className="absolute top-4 right-4">
+                <ProfileMenu profile={profile} />
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2 mb-1 justify-center">
+                  <h1 className="text-3xl font-serif">{profile.display_name}</h1>
+                  {profile.is_premium && <PremiumCrown size="md" variant="check" />}
+                </div>
+                <p className="text-gray-400 text-base">@{profile.username}</p>
+                {profile.bio && (
+                  <p className="text-gray-300 text-sm leading-relaxed mt-3 max-w-xl mx-auto">{profile.bio}</p>
+                )}
+                {profile.labels && profile.labels.length > 0 && (
+                  <div className="flex flex-wrap justify-center gap-2 mt-3">
+                    {profile.labels.map((label) => (
+                      <span key={label} className="px-2.5 py-1 bg-black/50 border border-gray-700 rounded-full text-xs text-gray-300">{label}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            // Original left-aligned layout
+            <div className="flex items-start gap-6">
+              <div className="flex-shrink-0 relative z-20 -mt-20">
+                <div className="w-32 h-32 rounded-full border-4 bg-black border-black flex items-center justify-center overflow-hidden relative">
+                  {profile.avatar_url ? (
+                    <img
+                      src={sanitizeUrl(profile.avatar_url)}
+                      alt={profile.display_name || profile.username}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-16 h-16 text-gray-400" />
+                  )}
+                </div>
+              </div>
+
+              <div className="flex-1 pt-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <h1 className="text-3xl font-serif">{profile.display_name}</h1>
+                  {profile.is_premium && <PremiumCrown size="md" variant="check" />}
+                </div>
+                <p className="text-gray-400 text-base">@{profile.username}</p>
+                {profile.bio && (
+                  <p className="text-gray-300 text-sm leading-relaxed mt-3">{profile.bio}</p>
+                )}
+                {profile.labels && profile.labels.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {profile.labels.map((label) => (
+                      <span key={label} className="px-2.5 py-1 bg-black/50 border border-gray-700 rounded-full text-xs text-gray-300">{label}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-4">
+                <ProfileMenu profile={profile} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {allTabs.length > 0 && (
+          <>
+            <ProfileTabs 
+              tabs={allTabs}
+              activeTab={highlightedTabId}
+              onTabChange={handleTabChange}
+            />
+
+            {activeTab && (
+              <div 
+                className={useGlassEffect 
+                  ? 'px-8 py-10 bg-gray-900/20 backdrop-blur-sm rounded-b-[2rem]' 
+                  : 'px-8 py-10'
+                }
+              >
+                {/* Back to the category this room is in */}
+                {parentCategory && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange(parentCategory.id)}
+                    className="mb-4 inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition-colors"
+                  >
+                    <ArrowLeft size={14} aria-hidden="true" />
+                    {parentCategory.title}
+                  </button>
+                )}
+
+                {/* Counts (owner sees views and, optionally, bookmarks; visitors see views only if the owner allows it) */}
+                {!activeTab.isHomeTab && !activeTab.isBookmarksTab && activeTab.section && (
+                  <div className="mb-6 flex items-center justify-between gap-4">
+                    <SectionCounts section={activeTab.section} profile={profile} isOwner={isOwner} />
+                    {/* Owner-only: jump straight to editing this section */}
+                    {isOwner && (
+                      <Link
+                        href={`/dashboard/sections/${activeTab.section.id}?from=${encodeURIComponent(
+                          `${pathname}?section=${slugify(activeTab.title)}`
+                        )}`}
+                        className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:text-white bg-gray-900/80 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-lg transition"
+                      >
+                        <Pencil size={14} />
+                        Edit this section
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                {/* Profile music: top of Home. Profiles with one room have no Home tab, so it leads that room instead. */}
+                {profile.music_url && (activeTab.isHomeTab || (!showHome && activeTab.id === allTabs[0]?.id)) && (
+                  <div className="mb-6 flex justify-center">
+                    <ProfileMusicPill
+                      audioUrl={profile.music_url}
+                      title={profile.music_title}
+                      artist={profile.music_artist}
+                      coverUrl={profile.music_cover_url}
+                    />
+                  </div>
+                )}
+
+                {activeTab.isHomeTab ? (
+                  <ProfileHomeGrid
+                    tabs={categoryTabs.length > 0 ? looseTabs : tabs}
+                    groups={categoryTabs.map((c) => ({ id: c.id, name: c.title, tabs: c.roomTabs }))}
+                    onOpen={handleTabChange}
+                    onOpenGroup={handleTabChange}
+                  />
+                ) : activeTab.isCategoryTab ? (
+                  <ProfileHomeGrid tabs={activeTab.roomTabs} onOpen={handleTabChange} showSort={false} />
+                ) : activeTab.isBookmarksTab ? (
+                  <ProfileBookmarksTab bookmarks={activeTab.bookmarks} />
+                ) : activeTab.isNSFW ? (
+                  <NSFWTabContent 
+                    section={activeTab.section}
+                    username={profile.username}
+                  />
+                ) : (
+                  <BlockSection section={activeTab.section} />
+                )}
+              </div>
+            )}
+          </>
+        )}
+
+        {allTabs.length === 0 && (
+          <div 
+            className={`px-8 py-16 text-center text-gray-500 border-t ${
+              useGlassEffect ? 'border-white/10' : 'border-gray-800'
+            }`}
+          >
+            <p>No sections yet</p>
           </div>
         )}
       </div>
     </div>
+  )
+}
+
+// Public export wraps the inner component in Suspense so callers
+// don't need to add their own boundary.
+export default function ProfileCard(props: Props) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <ProfileCardInner {...props} />
+    </Suspense>
   )
 }

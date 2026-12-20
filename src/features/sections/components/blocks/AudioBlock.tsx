@@ -1,143 +1,151 @@
 'use client'
 
-import { Play, Pause, Volume2 } from 'lucide-react'
-import { useRef, useState, useEffect } from 'react'
+import { useEffect } from 'react'
+import { Play, Pause, Volume2, VolumeX } from 'lucide-react'
+import { Block } from '@/shared/lib/types'
+import { useAudioPlayer } from '@/shared/contexts/AudioPlayerContext'
 
-interface AudioBlockProps {
-  content: {
-    url?: string
-    title?: string
-    artist?: string
-    coverUrl?: string
-    autoPlay?: boolean
-    loop?: boolean
-  }
+interface Props {
+  block: Block
 }
 
-export default function AudioBlock({ content }: AudioBlockProps) {
-  const { url, title, artist, coverUrl, autoPlay = false, loop = false } = content
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [volume, setVolume] = useState(1)
+export default function AudioBlock({ block }: Props) {
+  const { state, play, pause, togglePlay, seek, setVolume, toggleMute } = useAudioPlayer()
+  const { audioUrl, audioTitle, audioArtist, audioCoverUrl } = block.content
 
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    const handleTimeUpdate = () => setCurrentTime(audio.currentTime)
-    const handleLoadedMetadata = () => setDuration(audio.duration)
-    const handleEnded = () => setIsPlaying(false)
-
-    audio.addEventListener('timeupdate', handleTimeUpdate)
-    audio.addEventListener('loadedmetadata', handleLoadedMetadata)
-    audio.addEventListener('ended', handleEnded)
-
-    return () => {
-      audio.removeEventListener('timeupdate', handleTimeUpdate)
-      audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
-      audio.removeEventListener('ended', handleEnded)
-    }
-  }, [])
-
-  if (!url) {
+  if (!audioUrl) {
     return null
   }
 
-  const togglePlay = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause()
-      } else {
-        audioRef.current.play()
-      }
-      setIsPlaying(!isPlaying)
+  // Check if this block's audio is currently playing
+  const isThisAudioPlaying = state.audioUrl === audioUrl && state.isPlaying
+
+  const handlePlayPause = () => {
+    if (state.audioUrl === audioUrl) {
+      togglePlay()
+    } else {
+      // Play this new track
+      play(audioUrl, audioTitle, audioArtist, audioCoverUrl)
     }
   }
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     const time = parseFloat(e.target.value)
-    setCurrentTime(time)
-    if (audioRef.current) {
-      audioRef.current.currentTime = time
-    }
+    seek(time)
   }
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const vol = parseFloat(e.target.value)
     setVolume(vol)
-    if (audioRef.current) {
-      audioRef.current.volume = vol
-    }
   }
 
-  const formatTime = (time: number) => {
-    const minutes = Math.floor(time / 60)
-    const seconds = Math.floor(time % 60)
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`
+  const formatTime = (seconds: number) => {
+    if (!seconds || !isFinite(seconds)) return '0:00'
+    const mins = Math.floor(seconds / 60)
+    const secs = Math.floor(seconds % 60)
+    return `${mins}:${secs.toString().padStart(2, '0')}`
   }
+
+  // Show progress only if this is the current track
+  const currentTime = state.audioUrl === audioUrl ? state.currentTime : 0
+  const duration = state.audioUrl === audioUrl ? state.duration : 0
 
   return (
-    <div className="audio-block bg-gradient-to-br from-purple-50 to-blue-50 rounded-lg p-6">
-      <audio ref={audioRef} src={url} loop={loop} />
-      
-      <div className="flex items-center gap-4">
-        {coverUrl && (
-          <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-200 flex-shrink-0">
-            <img src={coverUrl} alt={title || 'Audio cover'} className="w-full h-full object-cover" />
-          </div>
+    <div className="my-6 p-4 bg-gradient-to-br from-gray-900/40 to-gray-950/40 border border-gray-800/40 rounded-lg">
+      <div className="flex gap-4 items-start">
+        {audioCoverUrl && (
+          <img
+            src={audioCoverUrl}
+            alt={audioTitle || 'Album cover'}
+            className="w-20 h-20 rounded object-cover shrink-0"
+          />
         )}
 
         <div className="flex-1 min-w-0">
-          {title && (
-            <h4 className="font-semibold text-gray-900 truncate">{title}</h4>
+          {(audioTitle || audioArtist) && (
+            <div className="mb-3">
+              {audioTitle && <div className="text-sm font-medium text-gray-200 truncate">{audioTitle}</div>}
+              {audioArtist && <div className="text-xs text-gray-500 mt-0.5 truncate">{audioArtist}</div>}
+            </div>
           )}
-          {artist && (
-            <p className="text-sm text-gray-600 truncate">{artist}</p>
-          )}
-        </div>
-      </div>
 
-      <div className="mt-4 space-y-2">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={togglePlay}
-            className="w-10 h-10 flex items-center justify-center bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors"
-          >
-            {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
-          </button>
-
-          <div className="flex-1">
+          {/* Progress Bar - only interactive if this is the current track */}
+          <div className="mb-3">
             <input
               type="range"
               min="0"
               max={duration || 0}
               value={currentTime}
               onChange={handleSeek}
-              className="w-full h-1 bg-gray-300 rounded-lg appearance-none cursor-pointer"
-              style={{
-                background: `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${(currentTime / duration) * 100}%, #d1d5db ${(currentTime / duration) * 100}%, #d1d5db 100%)`
-              }}
+              disabled={state.audioUrl !== audioUrl}
+              className="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer
+                         disabled:cursor-not-allowed disabled:opacity-50
+                         [&::-webkit-slider-thumb]:appearance-none
+                         [&::-webkit-slider-thumb]:w-3
+                         [&::-webkit-slider-thumb]:h-3
+                         [&::-webkit-slider-thumb]:rounded-full
+                         [&::-webkit-slider-thumb]:bg-white
+                         [&::-webkit-slider-thumb]:cursor-pointer
+                         [&::-moz-range-thumb]:w-3
+                         [&::-moz-range-thumb]:h-3
+                         [&::-moz-range-thumb]:rounded-full
+                         [&::-moz-range-thumb]:bg-white
+                         [&::-moz-range-thumb]:border-0
+                         [&::-moz-range-thumb]:cursor-pointer"
             />
+            <div className="flex justify-between text-xs text-gray-600 mt-1">
+              <span>{formatTime(currentTime)}</span>
+              <span>{formatTime(duration)}</span>
+            </div>
           </div>
 
-          <span className="text-xs text-gray-600 w-20 text-right">
-            {formatTime(currentTime)} / {formatTime(duration)}
-          </span>
-        </div>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={handlePlayPause}
+              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition"
+              aria-label={isThisAudioPlaying ? 'Pause' : 'Play'}
+            >
+              {isThisAudioPlaying ? (
+                <Pause size={18} className="text-white" fill="white" />
+              ) : (
+                <Play size={18} className="text-white ml-0.5" fill="white" />
+              )}
+            </button>
 
-        <div className="flex items-center gap-2">
-          <Volume2 size={16} className="text-gray-600" />
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={volume}
-            onChange={handleVolumeChange}
-            className="w-24 h-1 bg-gray-300 rounded-lg appearance-none cursor-pointer"
-          />
+            {/* Volume - only show if this is the current track */}
+            {state.audioUrl === audioUrl && (
+              <div className="flex items-center gap-2 flex-1">
+                <button
+                  onClick={toggleMute}
+                  className="text-gray-400 hover:text-white transition"
+                  aria-label={state.isMuted ? 'Unmute' : 'Mute'}
+                >
+                  {state.isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                </button>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={state.isMuted ? 0 : state.volume}
+                  onChange={handleVolumeChange}
+                  className="flex-1 h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer
+                             [&::-webkit-slider-thumb]:appearance-none
+                             [&::-webkit-slider-thumb]:w-2.5
+                             [&::-webkit-slider-thumb]:h-2.5
+                             [&::-webkit-slider-thumb]:rounded-full
+                             [&::-webkit-slider-thumb]:bg-gray-400
+                             [&::-webkit-slider-thumb]:cursor-pointer
+                             [&::-moz-range-thumb]:w-2.5
+                             [&::-moz-range-thumb]:h-2.5
+                             [&::-moz-range-thumb]:rounded-full
+                             [&::-moz-range-thumb]:bg-gray-400
+                             [&::-moz-range-thumb]:border-0
+                             [&::-moz-range-thumb]:cursor-pointer"
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

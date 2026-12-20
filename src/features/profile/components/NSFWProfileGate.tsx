@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { EyeOff, User } from 'lucide-react'
-import type { Profile, Section } from '@/shared/lib/types'
+import type { Profile, ProfileCategory, Section } from '@/shared/lib/types'
 import { sanitizeUrl } from '@/shared/lib/sanitize'
 import {
   enableNSFW,
@@ -28,6 +28,8 @@ export interface NSFWProfileIdentity {
 interface LoadedContent {
   profile: Profile
   sections: Section[]
+  categories?: ProfileCategory[]
+  bookmarks: any[]
 }
 
 type Phase = 'checking' | 'gated' | 'loading' | 'ready' | 'error'
@@ -84,14 +86,16 @@ export default function NSFWProfileGate({ identity }: { identity: NSFWProfileIde
     return (
       <ProfileCard
         profile={content.profile}
-        sectionsCount={content.sections.length}
+        sections={content.sections}
+        categories={content.categories}
+        bookmarks={content.bookmarks}
       />
     )
   }
 
   const handleConfirm = () => {
     setAgeVerified()
-    enableNSFW()
+    enableNSFW() // fires nsfw-preference-changed, which loads the content
     setShowAgeGate(false)
   }
 

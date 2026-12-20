@@ -6,63 +6,55 @@ import { useToast } from '@/shared/components/Toast'
 
 interface ReportButtonProps {
   sectionId: string
-  sectionTitle: string
-  className?: string
+  userId?: string | null
 }
 
-export default function ReportButton({ 
-  sectionId, 
-  sectionTitle, 
-  className = '' 
-}: ReportButtonProps) {
+const REPORT_REASONS = [
+  { value: 'spam', label: 'Spam or misleading', description: 'Unwanted promotional content' },
+  { value: 'harassment', label: 'Harassment or hate speech', description: 'Targets individuals or groups' },
+  { value: 'adult_content', label: 'Adult content', description: 'Sexually explicit material' },
+  { value: 'violence', label: 'Violence or harm', description: 'Graphic violence or threats' },
+  { value: 'copyright', label: 'Copyright violation', description: 'Unauthorized use of copyrighted material' },
+]
+
+export default function ReportButton({ sectionId, userId }: ReportButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [reason, setReason] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [selectedReason, setSelectedReason] = useState<string>('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const { addToast } = useToast()
 
-  const reasons = [
-    'Spam or misleading',
-    'Inappropriate content',
-    'Harassment or hate speech',
-    'Violence or harmful content',
-    'Copyright violation',
-    'Other',
-  ]
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!reason) {
-      addToast('error', 'Please select a reason')
+  const handleSubmit = async () => {
+    if (!selectedReason) {
+      addToast('Please select a reason', 'error')
       return
     }
 
-    setLoading(true)
+    setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/sections/report', {
+      const response = await fetch('/api/reports', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sectionId,
-          reason,
+          section_id: sectionId,
+          reason: selectedReason,
+          reporter_user_id: userId,
         }),
       })
 
-      if (!response.ok) {
-        throw new Error('Failed to submit report')
+      if (response.ok) {
+        addToast('Report submitted successfully. We will review it shortly.', 'success', 4000)
+        setIsOpen(false)
+        setSelectedReason('')
+      } else {
+        const error = await response.json()
+        addToast(error.error || 'Failed to submit report', 'error')
       }
-
-      addToast('success', 'Report submitted. Thank you for helping keep our community safe.')
-      setIsOpen(false)
-      setReason('')
     } catch (error) {
       console.error('Failed to submit report:', error)
-      addToast('error', 'Failed to submit report. Please try again.')
+      addToast('Failed to submit report', 'error')
     } finally {
-      setLoading(false)
+      setIsSubmitting(false)
     }
   }
 
@@ -70,68 +62,93 @@ export default function ReportButton({
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className={`inline-flex items-center gap-2 text-gray-600 hover:text-red-600 transition-colors ${className}`}
-        title="Report content"
+        className="flex items-center gap-2 px-3 py-2 text-sm text-gray-400 hover:text-white border border-gray-800 hover:border-gray-700 rounded-lg transition"
+        aria-label="Report content"
       >
-        <Flag size={18} />
-        <span className="text-sm">Report</span>
+        <Flag size={16} />
+        <span className="hidden sm:inline">Report</span>
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-semibold">Report Content</h3>
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="bg-gray-900 border border-gray-800 rounded-lg max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-xl font-serif font-semibold text-white">
+                Report Content
+              </h3>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-500 hover:text-gray-700"
+                className="text-gray-400 hover:text-white transition"
+                aria-label="Close"
               >
-                <X size={24} />
+                <X size={20} />
               </button>
             </div>
 
-            <p className="text-gray-600 text-sm mb-4">
-              You are reporting: <strong>{sectionTitle}</strong>
+            <div className="space-y-3 mb-6">
+              <p className="text-sm text-gray-400 mb-4">
+                Please select the reason for reporting this content:
+              </p>
+              {REPORT_REASONS.map((reason) => (
+                <label
+                  key={reason.value}
+                  className={`block p-4 border rounded-lg cursor-pointer transition ${
+                    selectedReason === reason.value
+                      ? 'border-blue-600 bg-blue-600/10'
+                      : 'border-gray-800 hover:border-gray-700'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="reason"
+                    value={reason.value}
+                    checked={selectedReason === reason.value}
+                    onChange={(e) => setSelectedReason(e.target.value)}
+                    className="sr-only"
+                  />
+                  <div className="flex items-start gap-3">
+                    <div className={`w-4 h-4 rounded-full border-2 mt-0.5 shrink-0 ${
+                      selectedReason === reason.value
+                        ? 'border-blue-600 bg-blue-600'
+                        : 'border-gray-600'
+                    }`}>
+                      {selectedReason === reason.value && (
+                        <div className="w-full h-full rounded-full bg-white scale-50" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="font-medium text-white text-sm">
+                        {reason.label}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-0.5">
+                        {reason.description}
+                      </div>
+                    </div>
+                  </div>
+                </label>
+              ))}
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setIsOpen(false)}
+                className="flex-1 px-4 py-2 border border-gray-800 text-gray-300 hover:border-gray-700 hover:text-white rounded-lg transition"
+                disabled={isSubmitting}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSubmit}
+                disabled={!selectedReason || isSubmitting}
+                className="flex-1 px-4 py-2 bg-red-600 text-white hover:bg-red-700 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
+
+            <p className="text-xs text-gray-500 mt-4 text-center">
+              False reports may result in action against your account
             </p>
-
-            <form onSubmit={handleSubmit}>
-              <div className="space-y-2 mb-6">
-                {reasons.map((r) => (
-                  <label
-                    key={r}
-                    className="flex items-center gap-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
-                  >
-                    <input
-                      type="radio"
-                      name="reason"
-                      value={r}
-                      checked={reason === r}
-                      onChange={(e) => setReason(e.target.value)}
-                      className="w-4 h-4 text-red-600"
-                    />
-                    <span className="text-sm">{r}</span>
-                  </label>
-                ))}
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={loading || !reason}
-                >
-                  {loading ? 'Submitting...' : 'Submit Report'}
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}

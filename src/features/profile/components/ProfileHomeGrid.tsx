@@ -181,7 +181,7 @@ export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup
                     <ImageIcon className="w-10 h-10 text-gray-600" />
                   )}
                   {tab.isNSFW && (
-                    <div className="absolute top-2 right-2 flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded text-red-300">
+                    <div className="absolute top-2 right-2 flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded text-red-300">
                       <ShieldAlert size={10} />
                       18+
                     </div>

@@ -17,23 +17,17 @@ interface Props {
  * sections and the floating player stays in sync.
  */
 export default function ProfileMusicPill({ audioUrl, title, artist, coverUrl }: Props) {
-  const { currentTrack, isPlaying: playerIsPlaying, play, pause, resume } = useAudioPlayer()
+  const { state, play, togglePlay } = useAudioPlayer()
 
-  const isCurrent = currentTrack?.url === audioUrl
-  const isPlaying = isCurrent && playerIsPlaying
+  const isCurrent = state.audioUrl === audioUrl
+  const isPlaying = isCurrent && state.isPlaying
   const label = [title, artist].filter(Boolean).join(' - ') || 'Profile music'
 
   const handleClick = () => {
     if (isCurrent) {
-      if (playerIsPlaying) pause()
-      else resume()
+      togglePlay()
     } else {
-      play({
-        url: audioUrl,
-        title: title || undefined,
-        artist: artist || undefined,
-        coverUrl: coverUrl || undefined,
-      })
+      play(audioUrl, title || undefined, artist || undefined, coverUrl || undefined)
     }
   }
 
@@ -55,7 +49,7 @@ export default function ProfileMusicPill({ audioUrl, title, artist, coverUrl }: 
 
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-medium text-white">{title || 'Profile music'}</div>
-        {artist && <div className="truncate text-[11px] text-gray-400">{artist}</div>}
+        {artist && <div className="truncate text-xs text-gray-400">{artist}</div>}
       </div>
 
       <div className="flex-shrink-0 text-white">

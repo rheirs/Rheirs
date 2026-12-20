@@ -70,23 +70,23 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
             .map((block) => {
               switch (block.type) {
                 case 'text':
-                  return <TextBlock key={block.id} content={block.content} />
+                  return <TextBlock key={block.id} block={block} />
                 case 'image':
-                  return <ImageBlock key={block.id} content={block.content} />
+                  return <ImageBlock key={block.id} block={block} />
                 case 'gallery':
-                  return <GalleryBlock key={block.id} content={block.content} />
+                  return <GalleryBlock key={block.id} block={block} />
                 case 'carousel':
-                  return <CarouselBlock key={block.id} content={block.content} />
+                  return <CarouselBlock key={block.id} block={block} />
                 case 'quote':
-                  return <QuoteBlock key={block.id} content={block.content} />
+                  return <QuoteBlock key={block.id} block={block} />
                 case 'divider':
-                  return <DividerBlock key={block.id} content={block.content} />
+                  return <DividerBlock key={block.id} block={block} />
                 case 'links':
-                  return <LinksBlock key={block.id} content={block.content} />
+                  return <LinksBlock key={block.id} block={block} />
                 case 'audio':
-                  return <AudioBlock key={block.id} content={block.content} />
+                  return <AudioBlock key={block.id} block={block} />
                 case 'embed':
-                  return <EmbedBlock key={block.id} content={block.content} />
+                  return <EmbedBlock key={block.id} block={block} />
                 default:
                   return null
               }

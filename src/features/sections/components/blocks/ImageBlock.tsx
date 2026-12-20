@@ -1,50 +1,52 @@
 'use client'
 
-import Image from 'next/image'
 import { useState } from 'react'
-import type { BlockContent } from '@/shared/lib/types'
+import { Block } from '@/shared/lib/types'
+import { sanitizeUrl } from '@/shared/lib/sanitize'
+import Lightbox from '@/shared/components/Lightbox'
 
-interface ImageBlockProps {
-  content: BlockContent & {
-    url?: string
-    caption?: string
-    alt?: string
-  }
+interface Props {
+  block: Block
 }
 
-export default function ImageBlock({ content }: ImageBlockProps) {
-  const url = content.image?.url || content.url
-  const caption = content.image?.caption || content.caption
-  const alt = content.image?.alt || content.alt
-  const [isLoading, setIsLoading] = useState(true)
+export default function ImageBlock({ block }: Props) {
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const image = block.content.image
 
-  if (!url) {
+  if (!image?.url) {
     return null
   }
 
   return (
-    <figure className="image-block">
-      <div className="relative w-full overflow-hidden rounded-lg bg-gray-100">
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="animate-pulse text-gray-400">Loading...</div>
+    <>
+      <figure className="space-y-2">
+        <div className="relative overflow-hidden border border-gray-800 cursor-pointer group">
+          <img
+            src={sanitizeUrl(image.url)}
+            alt={image.alt || image.caption || 'Image'}
+            className="w-full h-auto object-contain max-h-[600px] group-hover:opacity-90 transition"
+            onClick={() => setIsLightboxOpen(true)}
+          />
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/20 pointer-events-none">
+            <span className="text-white text-sm bg-black/70 px-3 py-1 rounded">
+              Click to view full size
+            </span>
           </div>
+        </div>
+        {image.caption && (
+          <figcaption className="text-sm text-gray-500 italic px-2">
+            {image.caption}
+          </figcaption>
         )}
-        <Image
-          src={url}
-          alt={alt || caption || 'Image'}
-          width={1200}
-          height={800}
-          className="w-full h-auto object-contain"
-          onLoad={() => setIsLoading(false)}
-          priority={false}
+      </figure>
+
+      {isLightboxOpen && (
+        <Lightbox
+          images={[{ url: image.url, caption: image.caption, alt: image.alt }]}
+          initialIndex={0}
+          onClose={() => setIsLightboxOpen(false)}
         />
-      </div>
-      {caption && (
-        <figcaption className="mt-2 text-sm text-gray-600 text-center">
-          {caption}
-        </figcaption>
       )}
-    </figure>
+    </>
   )
 }

@@ -23,7 +23,7 @@ import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
 interface Props {
   section: any
   otherSectionsCount: number | null
-  userIsAdmin?: boolean
+  userIsAdmin: boolean
 }
 
 export default function SectionPageClient({
@@ -41,10 +41,12 @@ export default function SectionPageClient({
     setMounted(true)
   }, [])
 
+  // Determine if content should be shown
   useEffect(() => {
     if (!mounted) return
     
     if (!section.is_nsfw) {
+      // SFW content - always show
       setShowContent(true)
     } else {
       setShowContent(nsfwEnabled)
@@ -53,9 +55,11 @@ export default function SectionPageClient({
 
   const handleShowNSFW = () => {
     if (ageVerified) {
+      // Age already verified, just enable NSFW
       enable()
       setShowContent(true)
     } else {
+      // Need age verification first
       setShowAgeGate(true)
     }
   }
@@ -76,6 +80,7 @@ export default function SectionPageClient({
     )
   }
 
+  // Show NSFW gate if content is NSFW and user hasn't enabled it
   if (section.is_nsfw && !showContent) {
     return (
       <>
@@ -96,6 +101,7 @@ export default function SectionPageClient({
               <span>←</span> Back to Profiles
             </Link>
 
+            {/* NSFW Warning Interstitial */}
             <div className="flex items-center justify-center min-h-[60vh]">
               <div className="max-w-md text-center p-8 bg-gray-900 rounded-lg border border-red-900/30">
                 <div className="flex justify-center mb-6">
@@ -197,7 +203,7 @@ export default function SectionPageClient({
               title={section.title} 
               username={section.profiles.username}
             />
-            <ReportButton sectionId={section.id} sectionTitle={section.title} />
+            <ReportButton sectionId={section.id} userId={section.profiles.id} />
           </div>
         </div>
 
@@ -228,23 +234,23 @@ export default function SectionPageClient({
             {section.blocks.map((block: any) => {
               switch (block.type) {
                 case 'text':
-                  return <TextBlock key={block.id} content={block.content} />
+                  return <TextBlock key={block.id} block={block} />
                 case 'image':
-                  return <ImageBlock key={block.id} content={block.content} />
+                  return <ImageBlock key={block.id} block={block} />
                 case 'gallery':
-                  return <GalleryBlock key={block.id} content={block.content} />
+                  return <GalleryBlock key={block.id} block={block} />
                 case 'carousel':
-                  return <CarouselBlock key={block.id} content={block.content} />
+                  return <CarouselBlock key={block.id} block={block} />
                 case 'quote':
-                  return <QuoteBlock key={block.id} content={block.content} />
+                  return <QuoteBlock key={block.id} block={block} />
                 case 'divider':
-                  return <DividerBlock key={block.id} content={block.content} />
+                  return <DividerBlock key={block.id} block={block} />
                 case 'links':
-                  return <LinksBlock key={block.id} content={block.content} />
+                  return <LinksBlock key={block.id} block={block} />
                 case 'audio':
-                  return <AudioBlock key={block.id} content={block.content} />
+                  return <AudioBlock key={block.id} block={block} />
                 case 'embed':
-                  return <EmbedBlock key={block.id} content={block.content} />
+                  return <EmbedBlock key={block.id} block={block} />
                 default:
                   return null
               }
@@ -286,7 +292,7 @@ export default function SectionPageClient({
         </div>
 
 
-        <ViewTracker sectionId={section.id} profileId={section.profiles.id} />
+        <ViewTracker sectionId={section.id} />
       </div>
     </div>
   )

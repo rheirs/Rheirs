@@ -8,7 +8,6 @@ import {
   DividerBlock,
   LinksBlock,
   AudioBlock,
-  EmbedBlock,
 } from './blocks'
 
 interface Props {
@@ -29,15 +28,14 @@ export default function BlockSection({ section }: Props) {
           <div className="space-y-6">
             {sortedBlocks.map((block) => (
               <div key={block.id}>
-                {block.type === 'text' && <TextBlock content={block.content} />}
-                {block.type === 'image' && <ImageBlock content={block.content} />}
-                {block.type === 'gallery' && <GalleryBlock content={block.content} />}
-                {block.type === 'carousel' && <CarouselBlock content={block.content} />}
-                {block.type === 'quote' && <QuoteBlock content={block.content} />}
-                {block.type === 'divider' && <DividerBlock content={block.content} />}
-                {block.type === 'links' && <LinksBlock content={block.content} />}
-                {block.type === 'audio' && <AudioBlock content={block.content} />}
-                {block.type === 'embed' && <EmbedBlock content={block.content} />}
+                {block.type === 'text' && <TextBlock block={block} />}
+                {block.type === 'image' && <ImageBlock block={block} />}
+                {block.type === 'gallery' && <GalleryBlock block={block} />}
+                {block.type === 'carousel' && <CarouselBlock block={block} />}
+                {block.type === 'quote' && <QuoteBlock block={block} />}
+                {block.type === 'divider' && <DividerBlock block={block} />}
+                {block.type === 'links' && <LinksBlock block={block} />}
+                {block.type === 'audio' && <AudioBlock block={block} />}
               </div>
             ))}
           </div>

@@ -115,7 +115,7 @@ export default function ProfileTabs({ tabs, activeTab, onTabChange }: Props) {
               )}
               {tab.title}
               {tab.isNSFW && (
-                <span className="flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded">
+                <span className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded">
                   <ShieldAlert size={10} />
                   18+
                 </span>
