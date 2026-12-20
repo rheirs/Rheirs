@@ -1,0 +1,231 @@
+export interface EmbedResult {
+  type: 'youtube' | 'spotify' | 'twitter' | 'vimeo' | 'soundcloud' | 'codepen' | 'roomlet' | 'generic'
+  embedUrl: string
+  originalUrl: string
+  title?: string
+  aspectRatio?: string
+  height?: number
+  isTrusted: boolean
+}
+
+const TRUSTED_DOMAINS = [
+  'youtube.com',
+  'youtu.be',
+  'spotify.com',
+  'twitter.com',
+  'x.com',
+  'vimeo.com',
+  'soundcloud.com',
+  'codepen.io',
+  'open.spotify.com',
+  'platform.twitter.com',
+  'player.vimeo.com',
+  'w.soundcloud.com',
+  'codesandbox.io',
+  'stackblitz.com',
+  'replit.com',
+  'figma.com',
+  'miro.com',
+  'notion.so',
+  'airtable.com',
+  'typeform.com',
+]
+
+export function parseEmbedUrl(url: string, siteOrigin?: string): EmbedResult | null {
+  try {
+    const parsedUrl = new URL(url)
+    const hostname = parsedUrl.hostname.replace('www.', '')
+
+    if (hostname === 'youtube.com' || hostname === 'youtu.be') {
+      const videoId = extractYouTubeId(url)
+      if (videoId) {
+        return {
+          type: 'youtube',
+          embedUrl: `https://www.youtube.com/embed/${videoId}`,
+          originalUrl: url,
+          aspectRatio: '16/9',
+          isTrusted: true,
+        }
+      }
+    }
+
+    if (hostname === 'open.spotify.com') {
+      // Accepts normal, locale-prefixed (/intl-xx/) and already-embedded links, so
+      // running Auto-detect twice can never stack /embed/ segments.
+      const m = parsedUrl.pathname.match(/\/(track|album|playlist|artist|episode|show)\/([A-Za-z0-9]+)/)
+      if (m) {
+        return {
+          type: 'spotify',
+          embedUrl: `https://open.spotify.com/embed/${m[1]}/${m[2]}`,
+          originalUrl: url,
+          aspectRatio: 'auto',
+          height: m[1] === 'track' || m[1] === 'episode' ? 152 : 352,
+          isTrusted: true,
+        }
+      }
+    }
+
+    if (hostname === 'twitter.com' || hostname === 'x.com') {
+      const tweetId = parsedUrl.pathname.split('/status/')[1]?.split('?')[0]
+      if (tweetId) {
+        return {
+          type: 'twitter',
+          embedUrl: `https://platform.twitter.com/embed/Tweet.html?id=${tweetId}`,
+          originalUrl: url,
+          aspectRatio: 'auto',
+          isTrusted: true,
+        }
+      }
+    }
+
+    if (hostname === 'vimeo.com') {
+      const videoId = parsedUrl.pathname.split('/')[1]
+      if (videoId) {
+        return {
+          type: 'vimeo',
+          embedUrl: `https://player.vimeo.com/video/${videoId}`,
+          originalUrl: url,
+          aspectRatio: '16/9',
+          isTrusted: true,
+        }
+      }
+    }
+
+    if (hostname === 'soundcloud.com') {
+      return {
+        type: 'soundcloud',
+        embedUrl: `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`,
+        originalUrl: url,
+        aspectRatio: 'auto',
+        isTrusted: true,
+      }
+    }
+
+    if (hostname === 'codepen.io') {
+      const penMatch = parsedUrl.pathname.match(/\/pen\/([^\/]+)/)
+      const userMatch = parsedUrl.pathname.match(/^\/([^\/]+)/)
+      if (penMatch && userMatch) {
+        const [, penId] = penMatch
+        const [, user] = userMatch
+        return {
+          type: 'codepen',
+          embedUrl: `https://codepen.io/${user}/embed/${penId}?default-tab=result`,
+          originalUrl: url,
+          aspectRatio: '16/9',
+          isTrusted: true,
+        }
+      }
+    }
+
+    if (siteOrigin && (hostname === new URL(siteOrigin).hostname || hostname.includes('rheirs') || hostname.includes('roomlet'))) {
+      if (parsedUrl.pathname.includes('/embed/')) {
+        return {
+          type: 'roomlet',
+          embedUrl: url,
+          originalUrl: url,
+          aspectRatio: '16/9',
+          isTrusted: true,
+        }
+      }
+    }
+
+    const isTrusted = TRUSTED_DOMAINS.some(domain => hostname.includes(domain))
+    
+    return {
+      type: 'generic',
+      embedUrl: url,
+      originalUrl: url,
+      aspectRatio: '16/9',
+      isTrusted,
+    }
+  } catch (error) {
+    console.error('[parseEmbedUrl] Error parsing URL:', error)
+    return null
+  }
+}
+
+function extractYouTubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\?\/]+)/,
+    /youtube\.com\/v\/([^&\?\/]+)/,
+  ]
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern)
+    if (match && match[1]) {
+      return match[1]
+    }
+  }
+
+  return null
+}
+
+export function sanitizeIframe(iframeHtml: string): string {
+  const dangerous = [
+    'onload',
+    'onerror',
+    'onclick',
+    'onmouseover',
+    'onfocus',
+    'onblur',
+    'onchange',
+    'onsubmit',
+  ]
+
+  let sanitized = iframeHtml
+
+  dangerous.forEach(attr => {
+    const regex = new RegExp(`\\s${attr}\\s*=\\s*["'][^"']*["']`, 'gi')
+    sanitized = sanitized.replace(regex, '')
+  })
+
+  sanitized = sanitized.replace(/javascript:/gi, '')
+
+  // Ensure sandbox attribute for untrusted sources
+  if (!sanitized.includes('sandbox=')) {
+    sanitized = sanitized.replace('<iframe', '<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-forms"')
+  }
+
+  return sanitized
+}
+
+export function extractIframeSrc(iframeHtml: string): string | null {
+  const match = iframeHtml.match(/src\s*=\s*["']([^"']+)["']/i)
+  return match ? match[1] : null
+}
+
+export function isTrustedDomain(url: string): boolean {
+  try {
+    const hostname = new URL(url).hostname.replace('www.', '')
+    return TRUSTED_DOMAINS.some(domain => hostname.includes(domain))
+  } catch {
+    return false
+  }
+}
+
+/** Validate embed URL for security */
+export function validateEmbedUrl(url: string): { valid: boolean; error?: string } {
+  try {
+    const parsed = new URL(url)
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { valid: false, error: 'Only HTTP and HTTPS URLs are allowed' }
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      if (
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1' ||
+        parsed.hostname.startsWith('192.168.') ||
+        parsed.hostname.startsWith('10.') ||
+        parsed.hostname.match(/^172\.(1[6-9]|2\d|3[01])\./)
+      ) {
+        return { valid: false, error: 'Cannot embed local or private URLs' }
+      }
+    }
+
+    return { valid: true }
+  } catch (error) {
+    return { valid: false, error: 'Invalid URL format' }
+  }
+}

@@ -1,0 +1,256 @@
+import { getSupabaseClient } from '@/shared/lib/supabase'
+import { Profile, Section } from '@/shared/lib/types'
+import { matchesSlug } from '@/shared/lib/slug'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { resolveRenamedUsername } from '@/shared/lib/username-redirect'
+import type { Metadata } from 'next'
+import ViewTracker from '@/features/sections/components/ViewTracker'
+import ReportButton from '@/features/sections/components/ReportButton'
+import ShareButton from '@/features/sections/components/ShareButton'
+import BookmarkButton from '@/shared/components/BookmarkButton'
+
+import TextBlock from '@/features/sections/components/blocks/TextBlock'
+import ImageBlock from '@/features/sections/components/blocks/ImageBlock'
+import GalleryBlock from '@/features/sections/components/blocks/GalleryBlock'
+import CarouselBlock from '@/features/sections/components/blocks/CarouselBlock'
+import QuoteBlock from '@/features/sections/components/blocks/QuoteBlock'
+import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
+import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
+import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
+import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
+import { SITE_URL } from '@/shared/lib/site-url'
+
+// ISR: revalidate every 60 seconds, matching the profile page.
+export const revalidate = 60
+
+
+interface PageProps {
+  params: { username: string; section: string }
+}
+
+async function getProfileAndSection(username: string, sectionSlug: string) {
+  const supabase = getSupabaseClient()
+
+  const { data: profileData } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('username', username.toLowerCase())
+    .single()
+
+  const profile = profileData as Profile | null
+  if (!profile) return null
+
+  const { data: sectionsData } = await supabase
+    .from('sections')
+    .select('*')
+    .eq('profile_id', profile.id)
+    .eq('visible', true)
+    .order('position')
+
+  const sections = (sectionsData?.map(s => ({
+    ...s,
+    blocks: Array.isArray(s.blocks) ? s.blocks : []
+  })) as unknown as Section[]) || []
+  const activeSection = sections.find(
+    s => matchesSlug(s.title, sectionSlug)
+  )
+
+  if (!activeSection) return null
+
+  return { profile, sections, activeSection }
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { username, section: sectionSlug } = params
+  const data = await getProfileAndSection(username, sectionSlug)
+
+  if (!data) {
+    return {
+      title: 'Section Not Found - Rheirs',
+      description: 'This section does not exist.',
+    }
+  }
+
+  const { profile, activeSection } = data
+  const name = profile.display_name || profile.username
+  const sectionTitle = activeSection.title
+  const description = `${sectionTitle} — ${name}'s section on Rheirs.`
+  const pageUrl = `${SITE_URL}/${username}/${sectionSlug}`
+  const ogImage = `${SITE_URL}/${username}/${sectionSlug}/opengraph-image`
+
+  const isAdult = !!activeSection.is_nsfw || !!profile.is_nsfw
+  const robotsDirective = isAdult
+    ? 'noindex, nofollow'
+    : 'index, follow'
+
+  return {
+    title: `${sectionTitle} · ${name}`,
+    description,
+    robots: robotsDirective,
+    ...(isAdult ? { other: { rating: 'adult' } } : {}),
+    alternates: {
+      canonical: pageUrl,
+    },
+    openGraph: {
+      title: `${sectionTitle} · ${name}`,
+      description,
+      url: pageUrl,
+      siteName: 'Rheirs',
+      locale: 'en_US',
+      type: 'website',
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${sectionTitle} by ${name} on Rheirs`,
+          type: 'image/png',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${sectionTitle} · ${name}`,
+      description,
+      images: [ogImage],
+      creator: `@${profile.username}`,
+    },
+  }
+}
+
+export default async function SectionPage({ params }: PageProps) {
+  const { username, section: sectionSlug } = params
+  const data = await getProfileAndSection(username, sectionSlug)
+
+  if (!data) {
+    const renamedTo = await resolveRenamedUsername(username)
+    if (renamedTo) permanentRedirect(`/${renamedTo}/${sectionSlug}`)
+    notFound()
+  }
+
+  const { profile, activeSection } = data
+  const name = profile.display_name || profile.username
+  const pageUrl = `${SITE_URL}/${username}/${sectionSlug}`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SectionPage',
+    name: activeSection.title,
+    description: `${activeSection.title} — ${name}'s section on Rheirs.`,
+    url: pageUrl,
+    author: {
+      '@type': 'Person',
+      name,
+      url: `${SITE_URL}/${username}`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Rheirs',
+      url: SITE_URL,
+    },
+  }
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      
+      <div className="min-h-screen bg-black text-white">
+        <div className="border-b border-gray-800 bg-gradient-to-b from-black to-gray-950">
+          <div className="container mx-auto px-6 py-8 max-w-4xl">
+            <div className="flex items-center gap-6">
+              {profile.avatar_url && (
+                <a href={`/${username}`} className="shrink-0 group">
+                  <img
+                    src={profile.avatar_url}
+                    alt={name}
+                    className="w-20 h-20 rounded-full object-cover ring-2 ring-gray-800 group-hover:ring-gray-600 transition"
+                  />
+                </a>
+              )}
+              
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-3 mb-1">
+                  <a 
+                    href={`/${username}`}
+                    className="text-2xl font-bold hover:text-gray-300 transition truncate"
+                  >
+                    {name}
+                  </a>
+                  <span className="text-gray-600">·</span>
+                  <span className="text-gray-500 text-sm">@{profile.username}</span>
+                </div>
+                
+                {profile.bio && (
+                  <p className="text-gray-400 text-sm line-clamp-2">{profile.bio}</p>
+                )}
+              </div>
+
+              <div className="shrink-0 flex gap-2">
+                <BookmarkButton sectionId={activeSection.id} />
+                <ShareButton 
+                  sectionId={activeSection.id} 
+                  title={activeSection.title} 
+                  username={username}
+                />
+                <ReportButton sectionId={activeSection.id} sectionTitle={activeSection.title} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="container mx-auto px-6 py-12 max-w-4xl">
+          <h1 className="text-4xl font-serif mb-8">{activeSection.title}</h1>
+
+          <div className="space-y-6">
+            {activeSection.blocks.length === 0 ? (
+              <p className="text-gray-500 text-center py-12">
+                This section is empty.
+              </p>
+            ) : (
+              activeSection.blocks
+                .sort((a, b) => a.position - b.position)
+                .map((block) => {
+                  switch (block.type) {
+                    case 'text':
+                      return <TextBlock key={block.id} content={block.content} />
+                    case 'image':
+                      return <ImageBlock key={block.id} content={block.content} />
+                    case 'gallery':
+                      return <GalleryBlock key={block.id} content={block.content} />
+                    case 'carousel':
+                      return <CarouselBlock key={block.id} content={block.content} />
+                    case 'quote':
+                      return <QuoteBlock key={block.id} content={block.content} />
+                    case 'divider':
+                      return <DividerBlock key={block.id} content={block.content} />
+                    case 'links':
+                      return <LinksBlock key={block.id} content={block.content} />
+                    case 'audio':
+                      return <AudioBlock key={block.id} content={block.content} />
+                    case 'embed':
+                      return <EmbedBlock key={block.id} content={block.content} />
+                    default:
+                      return null
+                  }
+                })
+            )}
+          </div>
+
+          <div className="mt-16 pt-8 border-t border-gray-800 text-center">
+            <a
+              href={`/${username}`}
+              className="text-gray-500 hover:text-white transition inline-flex items-center gap-2"
+            >
+              ← View all of {name}'s work
+            </a>
+          </div>
+        </div>
+
+        <ViewTracker sectionId={activeSection.id} profileId={profile.id} />
+      </div>
+    </>
+  )
+}
