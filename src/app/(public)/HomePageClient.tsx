@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { useNSFWPreferences } from '@/shared/lib/nsfw-preferences'
-import { ListedProfile, meetsListingRule } from '@/shared/lib/listing-rules'
+import { ListedProfile, meetsListingRule, visibleRooms } from '@/shared/lib/profile-listing'
 import CreatorCard from '@/features/profile/components/CreatorCard'
 
 interface Props {
@@ -21,12 +21,13 @@ export default function HomePageClient({ creators }: Props) {
 
   const showNsfw = mounted && nsfwEnabled
 
-  // Hide NSFW profiles unless the visitor opted in
+  // Hide NSFW profiles and rooms unless the visitor opted in, then re-check the
+  // listing rule against the rooms they are allowed to see.
   const filteredCreators = useMemo(
     () =>
       creators
         .filter((creator) => showNsfw || !creator.is_nsfw)
-        .filter((creator) => meetsListingRule(creator)),
+        .filter((creator) => meetsListingRule(visibleRooms(creator, showNsfw))),
     [creators, showNsfw]
   )
 
@@ -134,7 +135,7 @@ export default function HomePageClient({ creators }: Props) {
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {filteredCreators.map((creator) => (
-              <CreatorCard key={creator.username} creator={creator} />
+              <CreatorCard key={creator.username} creator={creator} rooms={visibleRooms(creator, showNsfw)} />
             ))}
           </div>
           <div className="text-center mt-10">
@@ -148,6 +149,7 @@ export default function HomePageClient({ creators }: Props) {
         </section>
       )}
 
+      {/* Why Rheirs - Comparison */}
       <section className="max-w-4xl mx-auto px-4 py-20 border-t border-gray-900">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-serif font-semibold text-white mb-4">

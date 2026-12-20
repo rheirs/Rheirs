@@ -4,12 +4,13 @@ import type { Metadata } from 'next'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { fetchListedProfiles } from '@/shared/lib/listed-profiles'
 import { LABEL_FILTER_THRESHOLD, normalizeLabel } from '@/shared/lib/profile-labels'
+import { visibleRooms } from '@/shared/lib/profile-listing'
 import CreatorCard from '@/features/profile/components/CreatorCard'
 
 export const revalidate = 300
 
 interface PageProps {
-  params: { label: string }
+  params: Promise<{ label: string }> | { label: string }
 }
 
 async function getLabelProfiles(rawLabel: string) {
@@ -23,15 +24,17 @@ async function getLabelProfiles(rawLabel: string) {
 
   // Crawlable label pages exist only for labels above the threshold, and never
   // include NSFW profiles.
-  const listed = await fetchListedProfiles({ includeNSFW: false })
-  const matching = listed.filter((profile: any) => profile.labels?.includes(label))
+  const listed = (await fetchListedProfiles(getSupabaseClient())).filter(
+    (profile) => !profile.is_nsfw
+  )
+  const matching = listed.filter((profile) => profile.labels.includes(label))
   if (matching.length < LABEL_FILTER_THRESHOLD) return null
 
   return { label, profiles: matching }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { label } = params
+  const { label } = await params
   const data = await getLabelProfiles(label)
   if (!data) {
     return { title: 'Profiles - Rheirs', robots: { index: false, follow: false } }
@@ -43,12 +46,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function LabelPage({ params }: PageProps) {
-  const { label } = params
+  const { label } = await params
   const data = await getLabelProfiles(label)
   if (!data) notFound()
 
   const profiles = [...data.profiles].sort((a, b) =>
-    (b.created_at || '').localeCompare(a.created_at || '')
+    (b.createdAt || '').localeCompare(a.createdAt || '')
   )
 
   return (
@@ -69,6 +72,7 @@ export default async function LabelPage({ params }: PageProps) {
             <CreatorCard
               key={profile.username}
               creator={profile}
+              rooms={visibleRooms(profile, false)}
             />
           ))}
         </div>
