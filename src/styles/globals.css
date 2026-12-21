@@ -22,9 +22,28 @@
   }
 }
 
-/* Smooth scroll behavior */
-html {
-  scroll-behavior: smooth;
+/* No native smooth scrolling: it made every route change visibly scroll to the top
+   and fought with Lenis. Lenis provides the smoothing where it is wanted. */
+
+/* Lenis momentum scroll (class is added by SmoothScroll.tsx on public profile pages) */
+html.lenis {
+  height: auto;
+}
+
+html.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+html.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+html.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+html.lenis.lenis-scrolling iframe {
+  pointer-events: none;
 }
 
 /* Custom scrollbar */
@@ -97,4 +116,84 @@ html {
 
 .prose blockquote {
   @apply border-l-4 border-gray-700 pl-4 italic;
+}
+
+/* ---------- Dashboard design system (restored from Roomlet) ----------
+   Shared fields/buttons/cards. Used by the search bar, editors, dialogs and settings. */
+@layer components {
+  .ui-card {
+    @apply rounded-xl border border-ink-line bg-ink-raised;
+  }
+  .ui-label {
+    @apply block text-xs font-medium text-gray-400 mb-1.5;
+  }
+  .ui-field {
+    @apply w-full rounded-lg border border-ink-line bg-ink-field px-3 py-2 text-sm text-white
+           placeholder:text-gray-500 transition-colors
+           hover:border-ink-line-strong
+           focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium
+           transition-colors disabled:opacity-50 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60;
+  }
+  .ui-btn-primary {
+    @apply ui-btn bg-white text-black hover:bg-gray-200;
+  }
+  .ui-btn-secondary {
+    @apply ui-btn border border-ink-line-strong bg-ink-field text-white hover:bg-[#222] hover:border-gray-500;
+  }
+  .ui-btn-ghost {
+    @apply ui-btn text-gray-400 hover:text-white hover:bg-white/5;
+  }
+  .ui-btn-danger {
+    @apply ui-btn text-gray-400 hover:text-red-400 hover:bg-red-500/10;
+  }
+  .ui-btn-sm {
+    @apply px-2.5 py-1.5 text-xs;
+  }
+}
+
+@layer utilities {
+  @media (max-width: 768px) {
+    .mobile-hero-text {
+      font-size: 2.25rem;
+      line-height: 1.2;
+    }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-fadeIn {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-slideUp {
+    animation: slideUp 0.3s ease-out;
+  }
+}
+
+/* Landing page demo: short "visit a room" transition. Off for reduced motion. */
+@keyframes room-enter {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.room-enter {
+  animation: room-enter 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-enter {
+    animation: none;
+  }
 }

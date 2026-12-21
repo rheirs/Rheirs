@@ -26,19 +26,23 @@ export default function SmoothScroll() {
 
     if (!isPublicProfile || !isDesktop || reduceMotion) return
 
+    // Route changed: reset position immediately (no animated scroll-to-top)
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+
     let cancelled = false
     let rafId = 0
     let destroy: (() => void) | null = null
 
     import('@studio-freight/lenis').then(({ default: Lenis }) => {
       if (cancelled) return
+      // lerp controls how far the page glides after you stop scrolling.
+      // 0.05 was very floaty; 0.12 is close to a normal wheel with a light ease.
+      // (When lerp is set, Lenis ignores duration/easing, so they are removed.)
       const lenis = new Lenis({
-        lerp: 0.05,
-        duration: 1.5,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        lerp: 0.12,
         orientation: 'vertical',
         smoothWheel: true,
-        wheelMultiplier: 0.7,
+        wheelMultiplier: 1,
         infinite: false,
       })
       document.documentElement.classList.add('lenis', 'lenis-smooth')
