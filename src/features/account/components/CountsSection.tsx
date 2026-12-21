@@ -74,7 +74,7 @@ export default function CountsSection({ showViewCountPublic, showBookmarkCountOw
   return (
     <SettingsCard
       title="Counts"
-      description="You always see how many views your sections get. Visitors never see bookmark counts."
+      description="You always see how many views your pages get. Visitors never see bookmark counts."
     >
       <div className="divide-y divide-ink-line">
         <Toggle

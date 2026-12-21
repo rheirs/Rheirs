@@ -2,12 +2,12 @@ import type { Block } from './types'
 
 /**
  * Listing rule (decided): a profile is listed on the Profiles page when it has
- * at least 1 public room with at least 3 items of any media. Private rooms do
+ * at least 1 public section with at least 3 items of any media. Private sections do
  * not count, and there is no opt-in step.
  *
- * "Public room" means `sections.visible = true`.
+ * "Public section" means `sections.visible = true`.
  */
-export const LISTING_MIN_ROOMS = 1
+export const LISTING_MIN_SECTIONS = 1
 export const LISTING_MIN_ITEMS = 3
 
 /**
@@ -54,8 +54,8 @@ export function meetsListingExtras(profile: ListingExtrasInput, now: Date = new 
   return missingListingExtras(profile).length === 0
 }
 
-/** Counts media items in a room: images, gallery/carousel images, audio and embeds. */
-export function countRoomItems(blocks: Block[] | null | undefined): number {
+/** Counts media items in a section: images, gallery/carousel images, audio and embeds. */
+export function countSectionItems(blocks: Block[] | null | undefined): number {
   if (!Array.isArray(blocks)) return 0
   let count = 0
   for (const block of blocks) {
@@ -84,8 +84,8 @@ export function countRoomItems(blocks: Block[] | null | undefined): number {
   return count
 }
 
-/** First image in a room, used as the room cover on listing cards. */
-export function getRoomCover(blocks: Block[] | null | undefined): string | null {
+/** First image in a section, used as the section cover on listing cards. */
+export function getSectionCover(blocks: Block[] | null | undefined): string | null {
   if (!Array.isArray(blocks)) return null
   for (const block of blocks) {
     const content = block?.content
@@ -99,7 +99,7 @@ export function getRoomCover(blocks: Block[] | null | undefined): string | null 
   return null
 }
 
-export interface ListedRoom {
+export interface ListedSection {
   id: string
   title: string
   itemCount: number
@@ -108,24 +108,24 @@ export interface ListedRoom {
   updatedAt: string | null
 }
 
-/** True when the given public rooms are enough to list the profile. */
-export function meetsListingRule(rooms: Pick<ListedRoom, 'itemCount'>[]): boolean {
-  return rooms.filter((room) => room.itemCount >= LISTING_MIN_ITEMS).length >= LISTING_MIN_ROOMS
+/** True when the given public sections are enough to list the profile. */
+export function meetsListingRule(sections: Pick<ListedSection, 'itemCount'>[]): boolean {
+  return sections.filter((section) => section.itemCount >= LISTING_MIN_ITEMS).length >= LISTING_MIN_SECTIONS
 }
 
-/** Link-only/private rooms are excluded before this is called; this just shapes the row. */
-export function toListedRoom(row: {
+/** Link-only/private sections are excluded before this is called; this just shapes the row. */
+export function toListedSection(row: {
   id: string
   title: string
   blocks: Block[] | null
   is_nsfw?: boolean | null
   updated_at?: string | null
-}): ListedRoom {
+}): ListedSection {
   return {
     id: row.id,
     title: row.title,
-    itemCount: countRoomItems(row.blocks),
-    coverUrl: getRoomCover(row.blocks),
+    itemCount: countSectionItems(row.blocks),
+    coverUrl: getSectionCover(row.blocks),
     isNsfw: !!row.is_nsfw,
     updatedAt: row.updated_at ?? null,
   }
@@ -140,13 +140,13 @@ export interface ListedProfile {
   is_nsfw: boolean
   labels: string[]
   createdAt: string | null
-  /** Most recent update across the profile's public rooms. */
+  /** Most recent update across the profile's public sections. */
   lastActiveAt: string | null
-  /** Public rooms only (visible = true). */
-  rooms: ListedRoom[]
+  /** Public sections only (visible = true). */
+  sections: ListedSection[]
 }
 
-/** Public rooms the visitor is allowed to see, given their NSFW preference. */
-export function visibleRooms(profile: ListedProfile, nsfwEnabled: boolean): ListedRoom[] {
-  return nsfwEnabled ? profile.rooms : profile.rooms.filter((room) => !room.isNsfw)
+/** Public sections the visitor is allowed to see, given their NSFW preference. */
+export function visibleSections(profile: ListedProfile, nsfwEnabled: boolean): ListedSection[] {
+  return nsfwEnabled ? profile.sections : profile.sections.filter((section) => !section.isNsfw)
 }

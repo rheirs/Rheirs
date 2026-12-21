@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     .single()
 
   if (!section) {
-    return NextResponse.json({ error: 'Section not found' }, { status: 404 })
+    return NextResponse.json({ error: 'Page not found' }, { status: 404 })
   }
 
   const profileData = section.profiles as unknown as { user_id: string }

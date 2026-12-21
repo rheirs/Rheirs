@@ -270,7 +270,7 @@ export default function SectionPageClient({
                 {otherSectionsCount === 1 ? 'section' : 'sections'}
               </>
             ) : (
-              <>This is the only public section from this creator</>
+              <>This is the only public page from this creator</>
             )}
           </p>
 

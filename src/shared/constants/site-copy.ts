@@ -1,20 +1,19 @@
 /**
- * Site and landing page copy, kept in one file so the term for a room and the
+ * Site and landing page copy, kept in one file so the term for a page and the
  * headline can be changed in one place (Landing Page Plan, sections 5 and 11).
  *
- * Term: "room" (open question 1). It matches the brand and the plan's own
- * sub-line. The dashboard still says "Section"; rename it there when the term
- * is confirmed, so the product and this page use the same word.
+ * Term: "page". Users add pages to their profile. Internally a page is still a
+ * `section` (database, routes, types); only the user-facing word is "page".
  *
  * Copy rules (plan section 5): no "no likes" or "no algorithm" claims, keep
  * "private until you choose" prominent, never use NSFW as bait.
  */
 
 export const TERM = {
-  singular: 'room',
-  plural: 'rooms',
-  Singular: 'Room',
-  Plural: 'Rooms',
+  singular: 'page',
+  plural: 'pages',
+  Singular: 'Page',
+  Plural: 'Pages',
 } as const
 
 export const SITE_TITLE = 'Rheirs: One profile for everything you make'

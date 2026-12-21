@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'My Bookmarks - Rheirs',
-  description: 'Your saved sections',
+  description: 'Your saved pages',
 }
 
 // Force dynamic rendering to prevent SSR caching issues

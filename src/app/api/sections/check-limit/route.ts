@@ -39,7 +39,7 @@ export async function GET() {
   } catch (error) {
     console.error('[sections/check-limit] Failed to check limit:', error)
     return NextResponse.json(
-      { error: 'Failed to check section limit' },
+      { error: 'Failed to check page limit' },
       { status: 500 }
     )
   }

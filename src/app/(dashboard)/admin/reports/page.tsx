@@ -223,7 +223,7 @@ export default function AdminReportsPage() {
       fetchReports()
     } catch (error: any) {
       console.error('Failed to unpublish section:', error)
-      alert(`Failed to unpublish section: ${error.message}`)
+      alert(`Failed to unpublish page: ${error.message}`)
     }
   }
 
@@ -245,7 +245,7 @@ export default function AdminReportsPage() {
       fetchReports()
     } catch (error: any) {
       console.error('Failed to delete section:', error)
-      alert(`Failed to delete section: ${error.message}`)
+      alert(`Failed to delete page: ${error.message}`)
     }
   }
 
@@ -267,8 +267,8 @@ export default function AdminReportsPage() {
         onConfirm={handleConfirmAction}
         title={
           confirmAction.type === 'unpublish'
-            ? 'Unpublish Section'
-            : 'Delete Section'
+            ? 'Unpublish Page'
+            : 'Delete Page'
         }
         message={
           confirmAction.type === 'unpublish'
@@ -459,7 +459,7 @@ export default function AdminReportsPage() {
                     
                     {report.sections && (
                       <div className="mt-3 p-3 bg-black rounded border border-gray-800">
-                        <div className="text-sm text-gray-400 mb-1">Reported Section:</div>
+                        <div className="text-sm text-gray-400 mb-1">Reported Page:</div>
                         <Link
                           href={`/s/${report.section_id}`}
                           target="_blank"
@@ -500,12 +500,12 @@ export default function AdminReportsPage() {
                             type: 'unpublish',
                             sectionId: report.section_id,
                             reportId: report.id,
-                            sectionTitle: report.sections?.title || 'this section',
+                            sectionTitle: report.sections?.title || 'this page',
                           })
                         }
                         className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition text-sm"
                       >
-                        Unpublish Section
+                        Unpublish Page
                       </button>
                       <button
                         onClick={() =>
@@ -513,12 +513,12 @@ export default function AdminReportsPage() {
                             type: 'delete',
                             sectionId: report.section_id,
                             reportId: report.id,
-                            sectionTitle: report.sections?.title || 'this section',
+                            sectionTitle: report.sections?.title || 'this page',
                           })
                         }
                         className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm"
                       >
-                        Delete Section
+                        Delete Page
                       </button>
                     </>
                   )}
@@ -537,12 +537,12 @@ export default function AdminReportsPage() {
                             type: 'unpublish',
                             sectionId: report.section_id,
                             reportId: report.id,
-                            sectionTitle: report.sections?.title || 'this section',
+                            sectionTitle: report.sections?.title || 'this page',
                           })
                         }
                         className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition text-sm"
                       >
-                        Unpublish Section
+                        Unpublish Page
                       </button>
                       <button
                         onClick={() =>
@@ -550,12 +550,12 @@ export default function AdminReportsPage() {
                             type: 'delete',
                             sectionId: report.section_id,
                             reportId: report.id,
-                            sectionTitle: report.sections?.title || 'this section',
+                            sectionTitle: report.sections?.title || 'this page',
                           })
                         }
                         className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition text-sm"
                       >
-                        Delete Section
+                        Delete Page
                       </button>
                     </>
                   )}
@@ -580,7 +580,7 @@ export default function AdminReportsPage() {
                     target="_blank"
                     className="px-4 py-2 border border-gray-700 text-gray-300 hover:text-white hover:border-gray-600 rounded-lg transition text-sm"
                   >
-                    View Section →
+                    View Page →
                   </Link>
                 </div>
               </div>

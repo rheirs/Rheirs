@@ -5,7 +5,7 @@ import { Users, Search, Shuffle } from 'lucide-react'
 import CreatorCard from '@/features/profile/components/CreatorCard'
 import { useNSFWPreferences } from '@/shared/lib/nsfw-preferences'
 import { labelsAboveThreshold } from '@/shared/lib/profile-labels'
-import { ListedProfile, meetsListingRule, visibleRooms } from '@/shared/lib/profile-listing'
+import { ListedProfile, meetsListingRule, visibleSections } from '@/shared/lib/profile-listing'
 
 interface Props {
   creators: ListedProfile[]
@@ -44,11 +44,11 @@ export default function CreatorsPageClient({ creators }: Props) {
   const showNsfw = mounted && nsfwEnabled
 
   // Apply the visitor's NSFW preference, then re-check the listing rule so a
-  // profile whose only 3+ item room is NSFW does not show up for SFW visitors.
+  // profile whose only 3+ item section is NSFW does not show up for SFW visitors.
   const eligible = useMemo(() => {
     return creators
       .filter((creator) => showNsfw || !creator.is_nsfw)
-      .filter((creator) => meetsListingRule(visibleRooms(creator, showNsfw)))
+      .filter((creator) => meetsListingRule(visibleSections(creator, showNsfw)))
   }, [creators, showNsfw])
 
   // Labels become filter chips only once several listed profiles use them.
@@ -156,7 +156,7 @@ export default function CreatorsPageClient({ creators }: Props) {
               <CreatorCard
                 key={creator.username}
                 creator={creator}
-                rooms={visibleRooms(creator, showNsfw)}
+                sections={visibleSections(creator, showNsfw)}
               />
             ))}
           </div>
@@ -171,7 +171,7 @@ export default function CreatorsPageClient({ creators }: Props) {
                 ? 'Try a different name, handle or label'
                 : !nsfwEnabled
                   ? 'Enable NSFW content to see more profiles'
-                  : 'Profiles appear here once they share a public room with at least 3 items'}
+                  : 'Profiles appear here once they share a public page with at least 3 items'}
             </p>
           </div>
         )}

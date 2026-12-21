@@ -55,7 +55,7 @@ export default function NSFWContentGate({ contentTitle, onReveal }: Props) {
             <span className="font-medium text-white">{contentTitle}</span> contains mature content.
           </p>
           <p className="text-sm text-gray-500 mb-6">
-            You must be 18 years or older to view this section.
+            You must be 18 years or older to view this page.
           </p>
 
           <button

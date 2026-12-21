@@ -8,7 +8,7 @@ import { useSections } from '@/features/sections/hooks/useSections'
 import { useCategories } from '@/features/sections/hooks/useCategories'
 import ProfileEditor from '@/features/profile/components/ProfileEditor'
 import ListingChecklist from '@/features/profile/components/ListingChecklist'
-import DashboardRoomList from '@/features/sections/components/DashboardRoomList'
+import DashboardSectionList from '@/features/sections/components/DashboardSectionList'
 import CategoryManager from '@/features/sections/components/CategoryManager'
 import StorageQuotaWidget from '@/shared/components/StorageQuotaWidget'
 import SectionLimitWidget from '@/shared/components/SectionLimitWidget'
@@ -170,7 +170,7 @@ export default function DashboardPage() {
         <div className="ui-card p-6 sm:p-8 mt-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div>
-              <h3 className="text-2xl font-serif">Sections</h3>
+              <h3 className="text-2xl font-serif">Pages</h3>
               {sections.length > 0 && (
                 <p className="mt-1 text-sm text-gray-500">
                   Drag to reorder. Tap Edit to change a section&apos;s content.
@@ -180,7 +180,7 @@ export default function DashboardPage() {
 
             <button onClick={handleAddSection} className="ui-btn-primary">
               <Plus size={16} />
-              Add Section
+              Add Page
             </button>
           </div>
 
@@ -197,11 +197,11 @@ export default function DashboardPage() {
 
           {sections.length === 0 ? (
             <div className="text-center py-16 text-gray-500">
-              <p className="mb-2">No sections yet</p>
-              <p className="text-sm text-gray-600">Add a section to begin</p>
+              <p className="mb-2">No pages yet</p>
+              <p className="text-sm text-gray-600">Add a page to begin</p>
             </div>
           ) : (
-            <DashboardRoomList
+            <DashboardSectionList
               sections={sections}
               onReorder={handleReorder}
               onToggleVisible={handleToggleVisible}

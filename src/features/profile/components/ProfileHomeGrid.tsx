@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Lock, ShieldAlert, Image as ImageIcon, ChevronRight, Heart } from 'lucide-react'
 import { useToast } from '@/shared/components/Toast'
 import { Section } from '@/shared/lib/types'
-import { countRoomItems, getRoomCover } from '@/shared/lib/profile-listing'
+import { countSectionItems, getSectionCover } from '@/shared/lib/profile-listing'
 
 interface HomeTab {
   id: string
@@ -21,7 +21,7 @@ export interface HomeGroup {
 }
 
 interface Props {
-  /** Rooms that are not in a category. */
+  /** Sections that are not in a category. */
   tabs: HomeTab[]
   /** Owner-named categories, in the owner's order. */
   groups?: HomeGroup[]
@@ -32,14 +32,14 @@ interface Props {
   showSort?: boolean
 }
 
-type RoomOrder = 'owner' | 'latest' | 'oldest'
+type SectionOrder = 'owner' | 'latest' | 'oldest'
 
 function createdAt(tab: HomeTab): number {
   const time = tab.section?.created_at ? Date.parse(tab.section.created_at) : NaN
   return Number.isNaN(time) ? 0 : time
 }
 
-function sortTabs(tabs: HomeTab[], order: RoomOrder): HomeTab[] {
+function sortTabs(tabs: HomeTab[], order: SectionOrder): HomeTab[] {
   if (order === 'owner') return tabs
   const sorted = [...tabs].sort((a, b) => createdAt(a) - createdAt(b))
   return order === 'latest' ? sorted.reverse() : sorted
@@ -47,17 +47,17 @@ function sortTabs(tabs: HomeTab[], order: RoomOrder): HomeTab[] {
 
 /**
  * Profile "home" view: the gallery card layout reused as navigation.
- * One card per public room, with a cover and title. NSFW rooms never show a
+ * One card per public section, with a cover and title. NSFW sections never show a
  * cover here; they stay behind their normal gate when opened.
  * No counts of views, likes or bookmarks.
  *
- * Rooms follow the owner's own order. Visitors can switch to Latest or Oldest
+ * Sections follow the owner's own order. Visitors can switch to Latest or Oldest
  * first; pressing the active choice again goes back to the owner's order. With
  * categories, each category is its own block and the choice sorts inside it.
  * The choice only changes this grid, not the tab bar.
  */
 export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup, showSort = true }: Props) {
-  const [order, setOrder] = useState<RoomOrder>('owner')
+  const [order, setOrder] = useState<SectionOrder>('owner')
   const { addToast } = useToast()
 
   // Bookmark state for every card, fetched once. null = still checking.
@@ -153,8 +153,8 @@ export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup
   const renderCards = (items: HomeTab[]) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
       {items.map((tab) => {
-        const cover = tab.isNSFW ? null : getRoomCover(tab.section?.blocks)
-        const count = countRoomItems(tab.section?.blocks)
+        const cover = tab.isNSFW ? null : getSectionCover(tab.section?.blocks)
+        const count = countSectionItems(tab.section?.blocks)
 
         const sectionId = tab.section?.id
         const isBookmarked = !!sectionId && bookmarked.has(sectionId)
@@ -228,13 +228,13 @@ export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup
         <div className="mb-5 flex justify-end">
           <div
             role="group"
-            aria-label="Sort rooms"
+            aria-label="Sort pages"
             className="flex rounded-full border border-gray-800 bg-gray-900/60 p-0.5 text-xs"
           >
             {(
               [
-                { value: 'latest', label: 'Latest', title: 'Newest rooms first' },
-                { value: 'oldest', label: 'Oldest', title: 'Oldest rooms first' },
+                { value: 'latest', label: 'Latest', title: 'Newest pages first' },
+                { value: 'oldest', label: 'Oldest', title: 'Oldest pages first' },
               ] as const
             ).map((option) => (
               <button

@@ -125,7 +125,7 @@ export function useSections(profileId: string | undefined) {
     if (edits.title) {
       const titleValidation = validateSectionTitle(edits.title)
       if (!titleValidation.valid) {
-        addToast('error', titleValidation.reason || 'Section title contains inappropriate language')
+        addToast('error', titleValidation.reason || 'Page title contains inappropriate language')
         return
       }
     }
@@ -220,7 +220,7 @@ export function useSections(profileId: string | undefined) {
       if (edits.title) {
         const titleValidation = validateSectionTitle(edits.title)
         if (!titleValidation.valid) {
-          addToast('error', titleValidation.reason || 'Section title contains inappropriate language')
+          addToast('error', titleValidation.reason || 'Page title contains inappropriate language')
           return
         }
       }
@@ -242,7 +242,7 @@ export function useSections(profileId: string | undefined) {
 
       if (!error && data) {
         if (options?.showToast) {
-          addToast('success', 'Section saved successfully!')
+          addToast('success', 'Page saved successfully!')
         }
         const savedData = data as unknown as Section
         setSectionEdits((prev) => ({
@@ -261,7 +261,7 @@ export function useSections(profileId: string | undefined) {
         })
 
       } else if (error) {
-        addToast('error', 'Failed to save section')
+        addToast('error', 'Failed to save page')
         console.error('[useSections] Save error:', error)
       }
 
@@ -284,7 +284,7 @@ export function useSections(profileId: string | undefined) {
         const result = await response.json()
         
         if (!result.allowed) {
-          addToast('error', result.error || 'Section limit reached', 5000)
+          addToast('error', result.error || 'Page limit reached', 5000)
           return null
         }
       } catch (error) {
@@ -294,7 +294,7 @@ export function useSections(profileId: string | undefined) {
 
       const { error, data } = await supabase.from('sections').insert({
         profile_id: profileId,
-        title: 'New Section',
+        title: 'New Page',
         // Every section starts with an empty image block: the first image in a
         // section is its cover (banner) on profile cards, so the slot is there from the start.
         // An empty image block renders nothing publicly and does not count as an item.
@@ -306,19 +306,19 @@ export function useSections(profileId: string | undefined) {
             position: 0,
           },
         ],
-        visible: false, // new rooms are private until the owner makes them public
+        visible: false, // new sections are private until the owner makes them public
         position: sectionsRef.current.length,
       }).select().single()
 
       if (!error && data) {
-        addToast('success', 'Section added!')
+        addToast('success', 'Page added!')
         
         
         await loadSections(profileId)
         return (data as { id: string }).id
       }
 
-      addToast('error', 'Failed to add section')
+      addToast('error', 'Failed to add page')
       return null
     },
     [profileId, supabase, addToast, loadSections]
@@ -334,7 +334,7 @@ export function useSections(profileId: string | undefined) {
 
         if (!response.ok) {
           const errorData = await response.json()
-          throw new Error(errorData.error || 'Failed to delete section')
+          throw new Error(errorData.error || 'Failed to delete page')
         }
 
         const result = await response.json()
@@ -347,11 +347,11 @@ export function useSections(profileId: string | undefined) {
           )
         }
 
-        addToast('success', 'Section deleted successfully!')
+        addToast('success', 'Page deleted successfully!')
         if (profileId) await loadSections(profileId)
         return true
       } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Failed to delete section'
+        const msg = error instanceof Error ? error.message : 'Failed to delete page'
         addToast('error', msg)
         console.error('[useSections] Delete error:', error)
         return false
@@ -381,7 +381,7 @@ export function useSections(profileId: string | undefined) {
 
       const hasError = results.some((r: any) => r.error)
       if (hasError) {
-        addToast('error', 'Failed to reorder sections')
+        addToast('error', 'Failed to reorder pages')
         if (profileId) await loadSections(profileId)
       }
     },

@@ -29,7 +29,7 @@ export default function TermsPage() {
               </p>
               <ul className="list-disc list-inside space-y-2 ml-4">
                 <li>Share original artwork, photography, illustrations, and creative content</li>
-                <li>Organize content into sections</li>
+                <li>Organize content into pages</li>
                 <li>Discover and bookmark content from other creators</li>
                 <li>Build a profile to showcase your creative work</li>
               </ul>

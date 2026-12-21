@@ -33,14 +33,14 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
       
       const response = await fetch('/api/sections/check-limit')
       if (!response.ok) {
-        throw new Error('Failed to fetch section limit')
+        throw new Error('Failed to fetch page limit')
       }
       
       const data = await response.json()
       setLimit(data.limit)
     } catch (err) {
       console.error('[SectionLimitWidget] Failed to fetch limit:', err)
-      setError('Failed to load section info')
+      setError('Failed to load page info')
     } finally {
       setLoading(false)
     }
@@ -65,7 +65,7 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
         <div className="flex items-center gap-3">
           <Layers size={20} className="text-gray-500" />
           <div className="flex-1">
-            <p className="text-sm text-gray-400">Section info unavailable</p>
+            <p className="text-sm text-gray-400">Page info unavailable</p>
           </div>
         </div>
       </div>
@@ -98,7 +98,7 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
         <Layers size={20} className={isAtLimit ? 'text-red-400' : 'text-gray-400'} />
         <div className="flex-1">
           <div className="flex items-center justify-between mb-1">
-            <h3 className="text-sm font-medium text-gray-200">Sections</h3>
+            <h3 className="text-sm font-medium text-gray-200">Pages</h3>
             {showWarning && (
               <AlertTriangle size={16} className={isAtLimit ? 'text-red-400' : 'text-yellow-400'} />
             )}
@@ -130,7 +130,7 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
             {isPremium && (
               <p className="text-xs text-purple-400 flex items-center gap-1">
                 <Sparkles size={12} />
-                Unlimited sections
+                Unlimited pages
               </p>
             )}
 
@@ -143,7 +143,7 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
             {isAtLimit && (
               <p className="text-xs text-red-400 flex items-center gap-1">
                 <AlertTriangle size={12} />
-                Section limit reached. Upgrade to create more sections.
+                Page limit reached. Upgrade to create more pages.
               </p>
             )}
 
@@ -152,7 +152,7 @@ export default function SectionLimitWidget({ userId, currentCount }: SectionLimi
                 <div className="flex items-start gap-2 mb-2">
                   <Sparkles size={14} className="text-purple-400 mt-0.5 shrink-0" />
                   <p className="text-xs text-gray-400">
-                    Almost at your limit. Upgrade to Premium for <strong className="text-purple-400">unlimited sections</strong>.
+                    Almost at your limit. Upgrade to Premium for <strong className="text-purple-400">unlimited pages</strong>.
                   </p>
                 </div>
                 <button

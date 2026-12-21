@@ -36,7 +36,7 @@ function ProfileBookmarksTab({ bookmarks }: { bookmarks: any[] }) {
           No bookmarks yet
         </h3>
         <p className="text-gray-500">
-          This user hasn't bookmarked any sections yet.
+          This user hasn't bookmarked any pages yet.
         </p>
       </div>
     )
@@ -95,9 +95,9 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
   console.log('[ProfileCard] bookmarks length:', bookmarks?.length)
   console.log('[ProfileCard] hasBookmarksTab:', hasBookmarksTab)
   
-  // Categories: the tab bar shows each category as one tab that opens its rooms.
-  // Rooms outside any category stay as their own tabs. Needs two or more rooms,
-  // and a category only counts when it holds at least one public room.
+  // Categories: the tab bar shows each category as one tab that opens its sections.
+  // Sections outside any category stay as their own tabs. Needs two or more sections,
+  // and a category only counts when it holds at least one public section.
   const orderedCategories: ProfileCategory[] =
     tabs.length >= 2 ? [...categories].sort((a, b) => a.position - b.position) : []
   const categoryTabs = orderedCategories
@@ -105,34 +105,34 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
       id: `__cat__${category.id}`,
       title: category.name,
       isCategoryTab: true,
-      roomTabs: tabs.filter((t) => t.section.profile_category_id === category.id),
+      sectionTabs: tabs.filter((t) => t.section.profile_category_id === category.id),
     }))
-    .filter((category) => category.roomTabs.length > 0)
-  const categorisedIds = new Set(categoryTabs.flatMap((c) => c.roomTabs.map((t) => t.id)))
+    .filter((category) => category.sectionTabs.length > 0)
+  const categorisedIds = new Set(categoryTabs.flatMap((c) => c.sectionTabs.map((t) => t.id)))
   const looseTabs = tabs.filter((t) => !categorisedIds.has(t.id))
 
-  // What the tab bar lists: loose rooms first, then categories
-  const barRoomTabs: any[] = categoryTabs.length > 0 ? [...looseTabs, ...categoryTabs] : tabs
-  const roomTabs = hasBookmarksTab
-    ? [...barRoomTabs, {
+  // What the tab bar lists: loose sections first, then categories
+  const barSectionTabs: any[] = categoryTabs.length > 0 ? [...looseTabs, ...categoryTabs] : tabs
+  const sectionTabs = hasBookmarksTab
+    ? [...barSectionTabs, {
         id: '__bookmarks__',
         title: 'Bookmarks',
         isBookmarksTab: true,
         bookmarks
       } as any]
-    : barRoomTabs
+    : barSectionTabs
 
-  // Home view: with two or more rooms, the profile opens on a grid of room
-  // cards (the gallery card layout reused as navigation). A single room opens
+  // Home view: with two or more sections, the profile opens on a grid of section
+  // cards (the gallery card layout reused as navigation). A single section opens
   // directly.
   const showHome = tabs.length >= 2
   const allTabs: any[] = showHome
-    ? [{ id: '__home__', title: 'Home', isHomeTab: true } as any, ...roomTabs]
-    : roomTabs
+    ? [{ id: '__home__', title: 'Home', isHomeTab: true } as any, ...sectionTabs]
+    : sectionTabs
 
-  // Everything that can be opened, including rooms that live inside a category
+  // Everything that can be opened, including sections that live inside a category
   // (they are not in the tab bar, but still have their own links)
-  const lookupTabs: any[] = [...allTabs, ...categoryTabs.flatMap((c) => c.roomTabs)]
+  const lookupTabs: any[] = [...allTabs, ...categoryTabs.flatMap((c) => c.sectionTabs)]
 
   // Priority: 1) initialSectionId prop (from /[username]/[section] route)
   //           2) ?section=<slug> query param
@@ -168,8 +168,8 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
 
   const activeTab = lookupTabs.find(t => t.id === activeTabId)
 
-  // A room inside a category keeps its category's tab highlighted
-  const parentCategory = categoryTabs.find((c) => c.roomTabs.some((t) => t.id === activeTabId))
+  // A section inside a category keeps its category's tab highlighted
+  const parentCategory = categoryTabs.find((c) => c.sectionTabs.some((t) => t.id === activeTabId))
   const highlightedTabId = parentCategory ? parentCategory.id : activeTabId
 
   // Only update the query param — do not navigate to the /[section] sub-route
@@ -386,7 +386,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
                   : 'px-8 py-10'
                 }
               >
-                {/* Back to the category this room is in */}
+                {/* Back to the category this section is in */}
                 {parentCategory && (
                   <button
                     type="button"
@@ -411,13 +411,13 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
                         className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:text-white bg-gray-900/80 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-lg transition"
                       >
                         <Pencil size={14} />
-                        Edit this section
+                        Edit this page
                       </Link>
                     )}
                   </div>
                 )}
 
-                {/* Profile music: top of Home. Profiles with one room have no Home tab, so it leads that room instead. */}
+                {/* Profile music: top of Home. Profiles with one section have no Home tab, so it leads that section instead. */}
                 {profile.music_url && (activeTab.isHomeTab || (!showHome && activeTab.id === allTabs[0]?.id)) && (
                   <div className="mb-6 flex justify-center">
                     <ProfileMusicPill
@@ -432,12 +432,12 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
                 {activeTab.isHomeTab ? (
                   <ProfileHomeGrid
                     tabs={categoryTabs.length > 0 ? looseTabs : tabs}
-                    groups={categoryTabs.map((c) => ({ id: c.id, name: c.title, tabs: c.roomTabs }))}
+                    groups={categoryTabs.map((c) => ({ id: c.id, name: c.title, tabs: c.sectionTabs }))}
                     onOpen={handleTabChange}
                     onOpenGroup={handleTabChange}
                   />
                 ) : activeTab.isCategoryTab ? (
-                  <ProfileHomeGrid tabs={activeTab.roomTabs} onOpen={handleTabChange} showSort={false} />
+                  <ProfileHomeGrid tabs={activeTab.sectionTabs} onOpen={handleTabChange} showSort={false} />
                 ) : activeTab.isBookmarksTab ? (
                   <ProfileBookmarksTab bookmarks={activeTab.bookmarks} />
                 ) : activeTab.isNSFW ? (
@@ -459,7 +459,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
               useGlassEffect ? 'border-white/10' : 'border-gray-800'
             }`}
           >
-            <p>No sections yet</p>
+            <p>No pages yet</p>
           </div>
         )}
       </div>

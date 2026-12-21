@@ -153,7 +153,7 @@ export default function SignupPage() {
         addToast('error', `Template failed (${setupResponse.status}): ${setupResult.error || 'Unknown error'}`)
       } else {
         console.log('[Signup] Template section created successfully:', setupResult)
-        addToast('success', 'Welcome section created!')
+        addToast('success', 'Welcome page created!')
       }
     } catch (error) {
       console.error('[Signup] Error creating template section:', error)
@@ -203,7 +203,7 @@ export default function SignupPage() {
       <div className="min-h-screen flex items-center justify-center bg-black p-4">
       <div className="max-w-md w-full border border-gray-800 p-10 rounded-lg bg-black">
         <h1 className="text-4xl font-serif text-center mb-2">Create Account</h1>
-        <p className="text-gray-400 text-center mb-8 text-sm">Start showcasing your sections</p>
+        <p className="text-gray-400 text-center mb-8 text-sm">Start showcasing your pages</p>
 
         <form onSubmit={handleSignup} className="space-y-5">
           <div>

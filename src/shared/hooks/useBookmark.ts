@@ -51,7 +51,7 @@ export function useBookmark(sectionId: string, initialBookmarked = false): UseBo
         const errorData = await response.json().catch(() => ({ error: 'Unknown error' }))
         
         if (response.status === 401) {
-          throw new Error('Please log in to bookmark sections')
+          throw new Error('Please log in to bookmark pages')
         }
         
         throw new Error(errorData.error || 'Failed to toggle bookmark')

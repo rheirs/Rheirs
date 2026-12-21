@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     if (sectionError) {
       console.error('[onboarding/setup] Failed to create section:', sectionError)
       return NextResponse.json(
-        { error: 'Failed to create welcome section' },
+        { error: 'Failed to create welcome page' },
         { status: 500 }
       )
     }

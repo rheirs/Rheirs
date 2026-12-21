@@ -52,7 +52,7 @@ export default function EmbedCodeDialog({ isOpen, onClose, sectionId, sectionTit
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label="Share section" className="ui-card w-full max-w-lg space-y-5 p-6" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label="Share page" className="ui-card w-full max-w-lg space-y-5 p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="truncate text-lg font-semibold text-white">Share &ldquo;{sectionTitle}&rdquo;</h2>

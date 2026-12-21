@@ -3,17 +3,17 @@ import {
   ListedProfile,
   meetsListingExtras,
   meetsListingRule,
-  toListedRoom,
+  toListedSection,
 } from './profile-listing'
 
 /**
- * Loads every profile that meets the listing rule (at least 1 public room with
+ * Loads every profile that meets the listing rule (at least 1 public section with
  * 3+ items), is not unlisted by an admin, and (once enforcement starts) has an
- * avatar, a label and a confirmed email. Public room = sections.visible = true.
- * Only lean room summaries are returned (no block JSON), so the page payload
+ * avatar, a label and a confirmed email. Public section = sections.visible = true.
+ * Only lean section summaries are returned (no block JSON), so the page payload
  * stays small.
  *
- * NSFW profiles and NSFW rooms are still returned; the client hides them unless
+ * NSFW profiles and NSFW sections are still returned; the client hides them unless
  * the visitor has opted in.
  */
 export async function fetchListedProfiles(
@@ -84,11 +84,11 @@ export async function fetchListedProfiles(
       continue
     }
 
-    const rooms = (profile.sections || [])
-      .map(toListedRoom)
+    const sections = (profile.sections || [])
+      .map(toListedSection)
       .sort((a: any, b: any) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
 
-    if (!meetsListingRule(rooms)) continue
+    if (!meetsListingRule(sections)) continue
 
     listed.push({
       username: profile.username,
@@ -99,8 +99,8 @@ export async function fetchListedProfiles(
       is_nsfw: !!profile.is_nsfw,
       labels: Array.isArray(profile.labels) ? profile.labels : [],
       createdAt: profile.created_at ?? null,
-      lastActiveAt: rooms[0]?.updatedAt ?? null,
-      rooms,
+      lastActiveAt: sections[0]?.updatedAt ?? null,
+      sections,
     })
   }
 

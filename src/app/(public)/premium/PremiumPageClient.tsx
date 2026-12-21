@@ -12,8 +12,8 @@ const FEATURES = [
   },
   {
     icon: '📚',
-    title: 'Unlimited Sections',
-    description: 'Build endless sections',
+    title: 'Unlimited Pages',
+    description: 'Build endless pages',
     detail: 'No more 50-section limit. Create as many sections as you want'
   },
   {
@@ -85,7 +85,7 @@ export default function PremiumPageClient() {
           </h1>
           
           <p className="text-xl text-gray-400 mb-12 max-w-2xl mx-auto">
-            Build stunning sections without limits. Premium gives you the storage, features, and flexibility to bring your vision to life.
+            Build stunning pages without limits. Premium gives you the storage, features, and flexibility to bring your vision to life.
           </p>
 
           <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-12">
@@ -229,7 +229,7 @@ export default function PremiumPageClient() {
                 <td className="text-center p-4 text-purple-400 font-medium">10 GB</td>
               </tr>
               <tr className="hover:bg-gray-900/30">
-                <td className="p-4">Sections</td>
+                <td className="p-4">Pages</td>
                 <td className="text-center p-4 text-gray-400">50</td>
                 <td className="text-center p-4 text-purple-400 font-medium">Unlimited</td>
               </tr>
@@ -291,7 +291,7 @@ export default function PremiumPageClient() {
             Ready to Upgrade?
           </h2>
           <p className="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
-            Join hundreds of premium curators building beautiful sections without limits.
+            Join hundreds of premium curators building beautiful pages without limits.
           </p>
           <button className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white rounded-lg font-medium text-lg transition shadow-lg shadow-purple-500/20">
             Start Your Free Trial

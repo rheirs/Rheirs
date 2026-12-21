@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { LANDING, SITE_DESCRIPTION, SITE_TITLE } from '@/shared/constants/site-copy'
 import { SITE_HOST } from '@/shared/lib/site-url'
 import AuthRedirect from '@/shared/components/AuthRedirect'
-import RoomDemo from './_landing/RoomDemo'
+import SectionDemo from './_landing/SectionDemo'
 
 export const metadata: Metadata = {
   // Absolute: the title already names Rheirs, so the "%s | Rheirs" template must not apply.
@@ -21,7 +21,7 @@ const footerLink = 'text-gray-400 outline-none transition hover:text-white focus
 
 /**
  * Landing page (see "Rheirs Landing Page Plan"). Fully static and SFW: it
- * makes no database query and shows no real profiles, so no NSFW profile, room
+ * makes no database query and shows no real profiles, so no NSFW profile, section
  * or link can reach it. The only client code is the demo and the logged-in
  * redirect. Real profiles are one click away via "Browse profiles".
  */
@@ -50,7 +50,7 @@ export default function HomePage() {
           </div>
 
           <div>
-            <RoomDemo host={SITE_HOST} />
+            <SectionDemo host={SITE_HOST} />
             <p className="mt-4 text-sm text-gray-500">{LANDING.demo.caption}</p>
           </div>
         </section>

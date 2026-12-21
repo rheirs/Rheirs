@@ -135,7 +135,7 @@ function EditSectionInner() {
     return (
       <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
         <div className="text-center">
-          <p className="text-gray-300 mb-2">Section not found</p>
+          <p className="text-gray-300 mb-2">Page not found</p>
           <p className="text-sm text-gray-500 mb-6">
             It may have been deleted, or it doesn&apos;t belong to your account.
           </p>

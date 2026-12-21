@@ -699,7 +699,7 @@ export default function ProfileEditor({ profile, onSaved }: Props) {
                     Mark your entire profile as NSFW (Not Safe For Work). Your profile will be blurred for users who have NSFW content disabled.
                   </p>
                   <p className="text-xs text-yellow-500/70 mt-2">
-                    ⚠️ This applies to your entire profile, not individual sections. Use this if your profile consistently contains adult or sensitive content.
+                    ⚠️ This applies to your entire profile, not individual pages. Use this if your profile consistently contains adult or sensitive content.
                   </p>
                 </div>
                 <button

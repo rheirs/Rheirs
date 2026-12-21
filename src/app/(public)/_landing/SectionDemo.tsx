@@ -11,10 +11,10 @@ import { TERM } from '@/shared/constants/site-copy'
  * Server-rendered like any client component, so the sample profile is real
  * HTML before JavaScript loads; interaction is added on hydration. No animation
  * library, no images: covers are CSS gradients. Motion is limited to the switch
- * and the "visit a room" transition, and both respect prefers-reduced-motion.
+ * and the "visit a section" transition, and both respect prefers-reduced-motion.
  */
 
-type DemoRoom = {
+type DemoSection = {
   id: string
   title: string
   items: number
@@ -23,7 +23,7 @@ type DemoRoom = {
   tracks?: Array<{ name: string; length: string }>
 }
 
-const INITIAL_ROOMS: DemoRoom[] = [
+const INITIAL_SECTIONS: DemoSection[] = [
   { id: 'about', title: 'About me', items: 5, isPublic: true, colors: ['#2a3558', '#8ea2c9'] },
   { id: 'stuff', title: 'My stuff', items: 11, isPublic: true, colors: ['#3a3552', '#c9b98e'] },
   { id: 'comics', title: 'My fav comics', items: 8, isPublic: true, colors: ['#24463f', '#79ab9c'] },
@@ -33,8 +33,8 @@ const INITIAL_ROOMS: DemoRoom[] = [
 
 const TILE_ANGLES = [135, 160, 110, 200, 75, 145]
 
-function cover(room: DemoRoom, angle = 135): CSSProperties {
-  return { backgroundImage: `linear-gradient(${angle}deg, ${room.colors[0]}, ${room.colors[1]})` }
+function cover(section: DemoSection, angle = 135): CSSProperties {
+  return { backgroundImage: `linear-gradient(${angle}deg, ${section.colors[0]}, ${section.colors[1]})` }
 }
 
 /** Deterministic waveform bar heights so server and client render the same markup. */
@@ -42,8 +42,8 @@ function waveform(seed: number): number[] {
   return Array.from({ length: 28 }, (_, i) => 25 + ((seed * 37 + i * 53) % 70))
 }
 
-export default function RoomDemo({ host }: { host: string }) {
-  const [rooms, setRooms] = useState<DemoRoom[]>(INITIAL_ROOMS)
+export default function SectionDemo({ host }: { host: string }) {
+  const [sections, setSections] = useState<DemoSection[]>(INITIAL_SECTIONS)
   const [asVisitor, setAsVisitor] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
   const [draggingId, setDraggingId] = useState<string | null>(null)
@@ -54,9 +54,9 @@ export default function RoomDemo({ host }: { host: string }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const focusAfterRender = useRef<string | null>(null)
 
-  const shownRooms = asVisitor ? rooms.filter((room) => room.isPublic) : rooms
-  const openRoom = rooms.find((room) => room.id === openId) ?? null
-  const hiddenCount = rooms.length - rooms.filter((room) => room.isPublic).length
+  const shownSections = asVisitor ? sections.filter((section) => section.isPublic) : sections
+  const openSection = sections.find((section) => section.id === openId) ?? null
+  const hiddenCount = sections.length - sections.filter((section) => section.isPublic).length
 
   // Restore focus after a reorder or a view change, since the focused element
   // can be re-mounted or moved.
@@ -67,14 +67,14 @@ export default function RoomDemo({ host }: { host: string }) {
     frameRef.current?.querySelector<HTMLElement>(selector)?.focus()
   })
 
-  // A visitor cannot be inside a private room.
+  // A visitor cannot be inside a private section.
   useEffect(() => {
-    if (asVisitor && openRoom && !openRoom.isPublic) setOpenId(null)
-  }, [asVisitor, openRoom])
+    if (asVisitor && openSection && !openSection.isPublic) setOpenId(null)
+  }, [asVisitor, openSection])
 
-  const moveRoom = useCallback((id: string, toIndex: number) => {
-    setRooms((current) => {
-      const from = current.findIndex((room) => room.id === id)
+  const moveSection = useCallback((id: string, toIndex: number) => {
+    setSections((current) => {
+      const from = current.findIndex((section) => section.id === id)
       const to = Math.max(0, Math.min(current.length - 1, toIndex))
       if (from === -1 || from === to) return current
       const next = [...current]
@@ -86,14 +86,14 @@ export default function RoomDemo({ host }: { host: string }) {
   }, [])
 
   const toggleVisibility = (id: string) => {
-    setRooms((current) =>
-      current.map((room) => {
-        if (room.id !== id) return room
-        const isPublic = !room.isPublic
+    setSections((current) =>
+      current.map((section) => {
+        if (section.id !== id) return section
+        const isPublic = !section.isPublic
         setAnnouncement(
-          isPublic ? `${room.title} is now public.` : `${room.title} is now private. Only you can see it.`
+          isPublic ? `${section.title} is now public.` : `${section.title} is now private. Only you can see it.`
         )
-        return { ...room, isPublic }
+        return { ...section, isPublic }
       })
     )
   }
@@ -108,13 +108,13 @@ export default function RoomDemo({ host }: { host: string }) {
     const onMove = (move: PointerEvent) => {
       const list = listRef.current
       if (!list) return
-      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-room-row]'))
-      const others = rows.filter((row) => row.dataset.roomRow !== id)
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-section-row]'))
+      const others = rows.filter((row) => row.dataset.sectionRow !== id)
       const target = others.filter((row) => {
         const rect = row.getBoundingClientRect()
         return rect.top + rect.height / 2 < move.clientY
       }).length
-      moveRoom(id, target)
+      moveSection(id, target)
     }
     const onEnd = () => {
       setDraggingId(null)
@@ -132,7 +132,7 @@ export default function RoomDemo({ host }: { host: string }) {
     if (!delta) return
     event.preventDefault()
     focusAfterRender.current = `[data-handle="${id}"]`
-    moveRoom(id, index + delta)
+    moveSection(id, index + delta)
   }
 
   const visit = (id: string, row: HTMLElement | null) => {
@@ -141,12 +141,12 @@ export default function RoomDemo({ host }: { host: string }) {
       const top = row.getBoundingClientRect().top - frame.getBoundingClientRect().top
       setEnterOrigin(`50% ${Math.max(0, Math.round(top))}px`)
     }
-    focusAfterRender.current = '[data-room-back]'
+    focusAfterRender.current = '[data-section-back]'
     setOpenId(id)
   }
 
   const leave = () => {
-    focusAfterRender.current = openId ? `[data-room-open="${openId}"]` : null
+    focusAfterRender.current = openId ? `[data-section-open="${openId}"]` : null
     setOpenId(null)
   }
 
@@ -182,11 +182,11 @@ export default function RoomDemo({ host }: { host: string }) {
         </div>
 
         <div className="min-h-[25rem] p-5 sm:p-6">
-          {openRoom ? (
-            <div key={openRoom.id} className="room-enter" style={{ transformOrigin: enterOrigin }}>
+          {openSection ? (
+            <div key={openSection.id} className="section-enter" style={{ transformOrigin: enterOrigin }}>
               <button
                 type="button"
-                data-room-back
+                data-section-back
                 onClick={leave}
                 className="mb-5 inline-flex items-center gap-1.5 rounded-md text-sm text-gray-400 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-accent"
               >
@@ -194,14 +194,14 @@ export default function RoomDemo({ host }: { host: string }) {
                 All {TERM.plural}
               </button>
               <div className="mb-5 flex items-baseline justify-between gap-3">
-                <h3 className="font-serif text-2xl text-white">{openRoom.title}</h3>
-                <span className="shrink-0 text-sm text-gray-500">{openRoom.items} items</span>
+                <h3 className="font-serif text-2xl text-white">{openSection.title}</h3>
+                <span className="shrink-0 text-sm text-gray-500">{openSection.items} items</span>
               </div>
-              {openRoom.tracks ? (
+              {openSection.tracks ? (
                 <ul className="space-y-2">
-                  {openRoom.tracks.map((track, i) => (
+                  {openSection.tracks.map((track, i) => (
                     <li key={track.name} className="flex items-center gap-3 rounded-lg border border-ink-line bg-black/40 px-3 py-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={cover(openRoom)}>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full" style={cover(openSection)}>
                         <Play size={13} className="ml-0.5 text-white" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -217,15 +217,15 @@ export default function RoomDemo({ host }: { host: string }) {
                   ))}
                 </ul>
               ) : (
-                <ul className="grid grid-cols-3 gap-2" aria-label={`Items in ${openRoom.title}`}>
+                <ul className="grid grid-cols-3 gap-2" aria-label={`Items in ${openSection.title}`}>
                   {TILE_ANGLES.map((angle, i) => (
-                    <li key={angle} className="aspect-square rounded-md" style={cover(openRoom, angle)}>
+                    <li key={angle} className="aspect-square rounded-md" style={cover(openSection, angle)}>
                       <span className="sr-only">Sample item {i + 1}</span>
                     </li>
                   ))}
                 </ul>
               )}
-              {!openRoom.isPublic && (
+              {!openSection.isPublic && (
                 <p className="mt-5 text-sm text-gray-400">Only you can see this {TERM.singular}.</p>
               )}
             </div>
@@ -244,28 +244,28 @@ export default function RoomDemo({ host }: { host: string }) {
               </div>
 
               {!asVisitor && (
-                <p id="room-demo-hint" className="sr-only">
+                <p id="section-demo-hint" className="sr-only">
                   To reorder, drag the handle, or focus it and use the up and down arrow keys.
                 </p>
               )}
 
               <ol ref={listRef} className="space-y-2" aria-label={`${TERM.Plural} on this profile`}>
-                {shownRooms.map((room, index) => (
+                {shownSections.map((section, index) => (
                   <li
-                    key={room.id}
-                    data-room-row={room.id}
+                    key={section.id}
+                    data-section-row={section.id}
                     className={`flex items-center gap-2 rounded-xl border bg-black/50 p-2 pr-3 transition-colors ${
-                      draggingId === room.id ? 'border-accent' : 'border-ink-line'
+                      draggingId === section.id ? 'border-accent' : 'border-ink-line'
                     }`}
                   >
                     {!asVisitor && (
                       <button
                         type="button"
-                        data-handle={room.id}
-                        aria-label={`Reorder ${room.title}, position ${index + 1} of ${shownRooms.length}`}
-                        aria-describedby="room-demo-hint"
-                        onPointerDown={(event) => startDrag(event, room.id)}
-                        onKeyDown={(event) => onHandleKey(event, room.id, index)}
+                        data-handle={section.id}
+                        aria-label={`Reorder ${section.title}, position ${index + 1} of ${shownSections.length}`}
+                        aria-describedby="section-demo-hint"
+                        onPointerDown={(event) => startDrag(event, section.id)}
+                        onKeyDown={(event) => onHandleKey(event, section.id, index)}
                         className="flex h-10 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-gray-600 outline-none hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
                       >
                         <GripVertical size={16} aria-hidden="true" />
@@ -274,17 +274,17 @@ export default function RoomDemo({ host }: { host: string }) {
 
                     <button
                       type="button"
-                      data-room-open={room.id}
-                      onClick={(event) => visit(room.id, event.currentTarget.closest('li'))}
+                      data-section-open={section.id}
+                      onClick={(event) => visit(section.id, event.currentTarget.closest('li'))}
                       className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         asVisitor ? 'pl-1' : ''
                       }`}
                     >
-                      <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-lg" style={cover(room)} />
+                      <span aria-hidden="true" className="h-11 w-11 shrink-0 rounded-lg" style={cover(section)} />
                       <span className="min-w-0">
-                        <span className="block truncate font-medium text-white">{room.title}</span>
+                        <span className="block truncate font-medium text-white">{section.title}</span>
                         <span className="block truncate text-xs text-gray-500">
-                          {room.isPublic ? `${room.items} items` : 'Only you can see this'}
+                          {section.isPublic ? `${section.items} items` : 'Only you can see this'}
                         </span>
                       </span>
                     </button>
@@ -293,21 +293,21 @@ export default function RoomDemo({ host }: { host: string }) {
                       <button
                         type="button"
                         role="switch"
-                        aria-checked={room.isPublic}
-                        aria-label={`${room.title} is public`}
-                        onClick={() => toggleVisibility(room.id)}
+                        aria-checked={section.isPublic}
+                        aria-label={`${section.title} is public`}
+                        onClick={() => toggleVisibility(section.id)}
                         className="group flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
-                        <span className={`hidden w-12 text-right sm:inline ${room.isPublic ? 'text-white' : 'text-gray-500'}`}>
-                          {room.isPublic ? 'Public' : 'Private'}
+                        <span className={`hidden w-12 text-right sm:inline ${section.isPublic ? 'text-white' : 'text-gray-500'}`}>
+                          {section.isPublic ? 'Public' : 'Private'}
                         </span>
                         <span
                           aria-hidden="true"
-                          className={`relative h-5 w-9 rounded-full transition-colors ${room.isPublic ? 'bg-accent' : 'bg-ink-line-strong'}`}
+                          className={`relative h-5 w-9 rounded-full transition-colors ${section.isPublic ? 'bg-accent' : 'bg-ink-line-strong'}`}
                         >
                           <span
                             className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white motion-safe:transition-transform ${
-                              room.isPublic ? 'translate-x-[1.125rem]' : 'translate-x-0.5'
+                              section.isPublic ? 'translate-x-[1.125rem]' : 'translate-x-0.5'
                             }`}
                           />
                         </span>
@@ -326,7 +326,7 @@ export default function RoomDemo({ host }: { host: string }) {
                       } stay hidden.`}
                 </p>
               )}
-              {asVisitor && shownRooms.length === 0 && (
+              {asVisitor && shownSections.length === 0 && (
                 <p className="mt-2 text-sm text-gray-400">Switch back to You and make a {TERM.singular} public.</p>
               )}
             </div>

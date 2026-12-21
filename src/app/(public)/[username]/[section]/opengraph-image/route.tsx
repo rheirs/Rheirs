@@ -93,7 +93,7 @@ export async function GET(
 
     if (!section) {
       console.error('[Section OG] Section not found for slug:', params.section)
-      throw new Error('Section not found')
+      throw new Error('Page not found')
     }
 
     const name = profileData.display_name || profileData.username

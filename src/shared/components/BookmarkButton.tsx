@@ -58,7 +58,7 @@ export default function BookmarkButton({
 
   const handleToggle = async () => {
     if (!viewerProfileId) {
-      addToast('info', 'Please log in to bookmark sections')
+      addToast('info', 'Please log in to bookmark pages')
       return
     }
 

@@ -43,14 +43,14 @@ export async function PUT(
       .single()
 
     if (fetchError || !section) {
-      return NextResponse.json({ error: 'Section not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
     }
 
     // Verify ownership
     const profileData = section.profiles as unknown as { user_id: string; username: string }
     if (profileData.user_id !== user.id) {
       return NextResponse.json(
-        { error: 'You can only update your own sections' },
+        { error: 'You can only update your own pages' },
         { status: 403 }
       )
     }
@@ -74,7 +74,7 @@ export async function PUT(
     if (updateError || !updatedSection) {
       console.error(`[PUT /api/sections/${sectionId}] Update failed:`, updateError)
       return NextResponse.json(
-        { error: `Failed to update section: ${updateError?.message}` },
+        { error: `Failed to update page: ${updateError?.message}` },
         { status: 500 }
       )
     }
@@ -142,14 +142,14 @@ export async function DELETE(
       .single()
 
     if (fetchError || !section) {
-      return NextResponse.json({ error: 'Section not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
     }
 
     // Verify ownership
     const profileData = section.profiles as unknown as { user_id: string; username: string }
     if (profileData.user_id !== user.id) {
       return NextResponse.json(
-        { error: 'You can only delete your own sections' },
+        { error: 'You can only delete your own pages' },
         { status: 403 }
       )
     }
@@ -189,7 +189,7 @@ export async function DELETE(
     if (deleteError) {
       console.error(`[DELETE /api/sections/${sectionId}] Database deletion failed:`, deleteError)
       return NextResponse.json(
-        { error: `Failed to delete section: ${deleteError.message}` },
+        { error: `Failed to delete page: ${deleteError.message}` },
         { status: 500 }
       )
     }
@@ -221,7 +221,7 @@ export async function DELETE(
 
     return NextResponse.json({
       success: true,
-      message: 'Section deleted successfully',
+      message: 'Page deleted successfully',
       sectionId,
       cloudinaryDeletion: deletionSummary
         ? {

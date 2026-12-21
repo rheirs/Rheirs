@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function CreatorsPage() {
   const supabase = getSupabaseClient()
 
-  // A profile is listed when it has at least 1 public room with 3+ items.
+  // A profile is listed when it has at least 1 public section with 3+ items.
   // Ordering and search happen in the client (newest, recently active, shuffle;
   // never by popularity).
   const creators = await fetchListedProfiles(supabase)

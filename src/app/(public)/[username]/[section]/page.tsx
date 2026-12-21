@@ -64,15 +64,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!data) {
     return {
-      title: 'Section Not Found - Rheirs',
-      description: 'This section does not exist.',
+      title: 'Page Not Found - Rheirs',
+      description: 'This page does not exist.',
     }
   }
 
   const { profile, activeSection } = data
   const name = profile.display_name || profile.username
   const sectionTitle = activeSection.title
-  const description = `${sectionTitle} — ${name}'s section on Rheirs.`
+  const description = `${sectionTitle} — ${name}'s page on Rheirs.`
   const pageUrl = `${SITE_URL}/${username}/${sectionSlug}`
   const ogImage = `${SITE_URL}/${username}/${sectionSlug}/opengraph-image`
 
@@ -140,7 +140,7 @@ export default async function SectionPage({ params }: PageProps) {
     '@context': 'https://schema.org',
     '@type': 'SectionPage',
     name: activeSection.title,
-    description: `${activeSection.title} — ${name}'s section on Rheirs.`,
+    description: `${activeSection.title} — ${name}'s page on Rheirs.`,
     url: pageUrl,
     author: {
       '@type': 'Person',
@@ -211,7 +211,7 @@ export default async function SectionPage({ params }: PageProps) {
           <div className="space-y-6">
             {activeSection.blocks.length === 0 ? (
               <p className="text-gray-500 text-center py-12">
-                This section is empty.
+                This page is empty.
               </p>
             ) : (
               activeSection.blocks

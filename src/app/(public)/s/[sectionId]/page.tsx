@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!section) {
     return {
-      title: 'Section Not Found',
+      title: 'Page Not Found',
     }
   }
 

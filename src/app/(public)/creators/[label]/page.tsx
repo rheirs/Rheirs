@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { fetchListedProfiles } from '@/shared/lib/listed-profiles'
 import { LABEL_FILTER_THRESHOLD, normalizeLabel } from '@/shared/lib/profile-labels'
-import { visibleRooms } from '@/shared/lib/profile-listing'
+import { visibleSections } from '@/shared/lib/profile-listing'
 import CreatorCard from '@/features/profile/components/CreatorCard'
 
 export const revalidate = 300
@@ -72,7 +72,7 @@ export default async function LabelPage({ params }: PageProps) {
             <CreatorCard
               key={profile.username}
               creator={profile}
-              rooms={visibleRooms(profile, false)}
+              sections={visibleSections(profile, false)}
             />
           ))}
         </div>

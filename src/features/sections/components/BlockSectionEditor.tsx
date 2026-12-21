@@ -575,19 +575,19 @@ function BlockEditor({
   }
 
   const isGalleryImageDrag = (e: { dataTransfer: DataTransfer }) =>
-    Array.from(e.dataTransfer.types).includes('application/x-roomlet-gallery-image')
+    Array.from(e.dataTransfer.types).includes('application/x-rheirs-gallery-image')
 
   return (
     <div
       onDragOver={(e) => {
         if (isGalleryImageDrag(e)) return
-        if (!e.dataTransfer.types.includes('application/x-roomlet-block')) return
+        if (!e.dataTransfer.types.includes('application/x-rheirs-block')) return
         e.preventDefault()
         e.dataTransfer.dropEffect = 'move'
       }}
       onDrop={(e) => {
         if (isGalleryImageDrag(e)) return
-        const draggedIndex = parseInt(e.dataTransfer.getData('application/x-roomlet-block'))
+        const draggedIndex = parseInt(e.dataTransfer.getData('application/x-rheirs-block'))
         if (!isNaN(draggedIndex) && draggedIndex !== index) {
           e.preventDefault()
           onMove(index)
@@ -601,7 +601,7 @@ function BlockEditor({
             draggable
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = 'move'
-              e.dataTransfer.setData('application/x-roomlet-block', index.toString())
+              e.dataTransfer.setData('application/x-rheirs-block', index.toString())
               e.dataTransfer.setData('text/plain', index.toString())
             }}
             className="shrink-0 text-gray-600 text-xs flex flex-col items-center w-6 cursor-grab active:cursor-grabbing"
@@ -874,7 +874,7 @@ function BlockEditor({
         <div className="space-y-2">
           {index === 0 && (
             <p className="text-xs text-gray-500">
-              Cover image: the first image in a section is its cover on your profile.
+              Cover image: the first image in a page is its cover on your profile.
             </p>
           )}
           <div
@@ -1075,7 +1075,7 @@ function BlockEditor({
                       onDragStart={(e) => {
                         e.stopPropagation()
                         e.dataTransfer.effectAllowed = 'move'
-                        e.dataTransfer.setData('application/x-roomlet-gallery-image', idx.toString())
+                        e.dataTransfer.setData('application/x-rheirs-gallery-image', idx.toString())
                         e.dataTransfer.setData('text/plain', `gallery:${idx}`)
                         setGalleryDragIndex(idx)
                       }}
@@ -1093,7 +1093,7 @@ function BlockEditor({
                         e.preventDefault()
                         e.stopPropagation()
                         const fromIdx = galleryDragIndex ?? parseInt(
-                          e.dataTransfer.getData('application/x-roomlet-gallery-image')
+                          e.dataTransfer.getData('application/x-rheirs-gallery-image')
                         )
                         if (!isNaN(fromIdx)) {
                           commitGalleryReorder(fromIdx, idx)
@@ -1348,7 +1348,7 @@ function BlockEditor({
                       onDragStart={(e) => {
                         e.stopPropagation()
                         e.dataTransfer.effectAllowed = 'move'
-                        e.dataTransfer.setData('application/x-roomlet-gallery-image', idx.toString())
+                        e.dataTransfer.setData('application/x-rheirs-gallery-image', idx.toString())
                         e.dataTransfer.setData('text/plain', `gallery:${idx}`)
                         setGalleryDragIndex(idx)
                       }}
@@ -1366,7 +1366,7 @@ function BlockEditor({
                         e.preventDefault()
                         e.stopPropagation()
                         const fromIdx = galleryDragIndex ?? parseInt(
-                          e.dataTransfer.getData('application/x-roomlet-gallery-image')
+                          e.dataTransfer.getData('application/x-rheirs-gallery-image')
                         )
                         if (!isNaN(fromIdx)) {
                           const newImages = reorderGalleryImages(rawImgs, fromIdx, idx)

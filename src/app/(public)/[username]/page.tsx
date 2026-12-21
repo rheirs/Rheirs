@@ -30,7 +30,7 @@ function collectLinks(sections: Section[], sfwOnly = false): string[] {
 function buildDescription(name: string, username: string, bio: string | null | undefined, sections: Section[]) {
   const topics = sections.map((s) => s.title).filter(Boolean).slice(0, 4)
   const base = bio?.trim() || `${name} (@${username}) on Rheirs.`
-  const suffix = topics.length ? ` Sections: ${topics.join(', ')}.` : ''
+  const suffix = topics.length ? ` Pages: ${topics.join(', ')}.` : ''
   return `${base}${suffix}`.slice(0, 300)
 }
 

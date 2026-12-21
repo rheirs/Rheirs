@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { ListedProfile, ListedRoom } from '@/shared/lib/profile-listing'
+import { ListedProfile, ListedSection } from '@/shared/lib/profile-listing'
 import PremiumCrown from '@/shared/components/PremiumCrown'
 
 interface CreatorCardProps {
   creator: ListedProfile
-  /** Rooms the visitor may see (already filtered for NSFW preference). */
-  rooms?: ListedRoom[]
+  /** Sections the visitor may see (already filtered for NSFW preference). */
+  sections?: ListedSection[]
 }
 
 const MAX_LABELS_ON_CARD = 5
@@ -13,12 +13,12 @@ const MAX_COVERS = 3
 
 /**
  * Profile card for the Profiles page: avatar, display name, short bio, labels
- * and a few room covers. No counts, no popularity signals.
+ * and a few section covers. No counts, no popularity signals.
  */
-export default function CreatorCard({ creator, rooms }: CreatorCardProps) {
-  const shownRooms = rooms ?? creator.rooms
+export default function CreatorCard({ creator, sections }: CreatorCardProps) {
+  const shownSections = sections ?? creator.sections
   const name = creator.display_name || creator.username
-  const covers = shownRooms.filter((room) => room.coverUrl).slice(0, MAX_COVERS)
+  const covers = shownSections.filter((section) => section.coverUrl).slice(0, MAX_COVERS)
 
   return (
     <div className="group border border-gray-800 rounded-lg bg-gray-900/30 hover:border-gray-700 transition-all">
@@ -65,13 +65,13 @@ export default function CreatorCard({ creator, rooms }: CreatorCardProps) {
 
         {covers.length > 0 && (
           <div className="grid grid-cols-3 gap-2">
-            {covers.map((room) => (
+            {covers.map((section) => (
               <div
-                key={room.id}
+                key={section.id}
                 className="aspect-square rounded-md overflow-hidden bg-gray-800"
-                title={room.title}
+                title={section.title}
               >
-                <img src={room.coverUrl as string} alt="" loading="lazy" className="w-full h-full object-cover" />
+                <img src={section.coverUrl as string} alt="" loading="lazy" className="w-full h-full object-cover" />
               </div>
             ))}
           </div>

@@ -253,7 +253,7 @@ export async function GET(
             fontWeight: 800,
           }}
         >
-          Section
+          Page
         </div>
       ),
       { width: 1200, height: 630 }

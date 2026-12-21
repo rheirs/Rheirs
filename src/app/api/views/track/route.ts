@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
 
     if (!sectionId) {
       return NextResponse.json(
-        { error: 'Section ID is required' },
+        { error: 'Page ID is required' },
         { status: 400 }
       )
     }

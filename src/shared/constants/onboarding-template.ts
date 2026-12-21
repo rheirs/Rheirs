@@ -19,7 +19,7 @@ export function createOnboardingBlocks(): Block[] {
       type: 'text',
       position: 0,
       content: {
-        text: `**Welcome to Rheirs!** 🎨\n\nRheirs is a platform for showcasing your work: art, photography, projects, and more. Build beautiful sections with text, images, galleries, music, and more. Share your unique profile with the world!\n\nThis is a sample section to get you started. Feel free to edit, delete, or create your own sections.`,
+        text: `**Welcome to Rheirs!** 🎨\n\nRheirs is a platform for showcasing your work: art, photography, projects, and more. Build beautiful pages with text, images, galleries, music, and more. Share your unique profile with the world!\n\nThis is a sample section to get you started. Feel free to edit, delete, or create your own sections.`,
       },
     },
 

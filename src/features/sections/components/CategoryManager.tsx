@@ -130,8 +130,8 @@ export default function CategoryManager({ categories, sectionCounts, onAdd, onRe
       {open && (
         <div className="mt-3 space-y-3 rounded-xl border border-ink-line p-4">
           <p className="text-xs text-gray-500">
-            Group your sections into named categories. Visitors see each category as one tab and as a heading on
-            your Home. Pick a category for each section in the list below.
+            Group your pages into named categories. Visitors see each category as one tab and as a heading on
+            your Home. Pick a category for each page in the list below.
           </p>
 
           {categories.length > 0 && (
@@ -189,7 +189,7 @@ export default function CategoryManager({ categories, sectionCounts, onAdd, onRe
         title="Delete category?"
         message={
           pendingCount > 0
-            ? `"${pendingDelete?.name}" will be deleted. Its ${pendingCount} ${pendingCount === 1 ? 'section stays' : 'sections stay'} on your profile, just not in a category.`
+            ? `"${pendingDelete?.name}" will be deleted. Its ${pendingCount} ${pendingCount === 1 ? 'page stays' : 'pages stay'} on your profile, just not in a category.`
             : `"${pendingDelete?.name}" will be deleted.`
         }
         confirmText="Delete"

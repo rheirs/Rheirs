@@ -65,7 +65,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-black p-4">
       <div className="ui-card max-w-md w-full p-8 sm:p-10">
         <h1 className="text-4xl font-serif text-center mb-2">Welcome Back</h1>
-        <p className="text-gray-400 text-center mb-8 text-sm">Continue curating your sections</p>
+        <p className="text-gray-400 text-center mb-8 text-sm">Continue curating your pages</p>
 
         <form onSubmit={handleLogin} className="space-y-5">
           <div>

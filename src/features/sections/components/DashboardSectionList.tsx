@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { GripVertical, Pencil, Share2, ShieldAlert, Image as ImageIcon } from 'lucide-react'
 import { ProfileCategory, Section } from '@/shared/lib/types'
 import EmbedCodeDialog from '@/shared/components/EmbedCodeDialog'
-import { countRoomItems, getRoomCover } from '@/shared/lib/profile-listing'
+import { countSectionItems, getSectionCover } from '@/shared/lib/profile-listing'
 
 interface Props {
   sections: Section[]
@@ -25,7 +25,7 @@ interface Props {
  * per section with a drag handle, cover, title, a public/private switch and an
  * Edit button. Editing itself happens on /dashboard/sections/[id].
  */
-export default function DashboardRoomList({
+export default function DashboardSectionList({
   sections,
   onReorder,
   onToggleVisible,
@@ -68,8 +68,8 @@ export default function DashboardRoomList({
     const onMove = (move: PointerEvent) => {
       const list = listRef.current
       if (!list) return
-      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-room-row]'))
-      const others = rows.filter((row) => row.dataset.roomRow !== id)
+      const rows = Array.from(list.querySelectorAll<HTMLElement>('[data-section-row]'))
+      const others = rows.filter((row) => row.dataset.sectionRow !== id)
       const target = others.filter((row) => {
         const rect = row.getBoundingClientRect()
         return rect.top + rect.height / 2 < move.clientY
@@ -94,7 +94,7 @@ export default function DashboardRoomList({
       setDragOrder(null)
       if (from !== -1 && to !== -1 && from !== to) {
         onReorder(from, to)
-        const title = byId.get(id)?.title ?? 'Section'
+        const title = byId.get(id)?.title ?? 'Page'
         setAnnouncement(`${title} moved to position ${to + 1} of ${startIds.length}.`)
       }
     }
@@ -117,20 +117,20 @@ export default function DashboardRoomList({
 
   return (
     <div>
-      <p id="room-list-hint" className="sr-only">
+      <p id="section-list-hint" className="sr-only">
         To reorder, drag the handle, or focus it and use the up and down arrow keys.
       </p>
 
-      <ol ref={listRef} className="space-y-2" aria-label="Your sections">
+      <ol ref={listRef} className="space-y-2" aria-label="Your pages">
         {shown.map((section, index) => {
-          const cover = getRoomCover(section.blocks)
-          const items = countRoomItems(section.blocks)
+          const cover = getSectionCover(section.blocks)
+          const items = countSectionItems(section.blocks)
           const title = section.title?.trim() || 'Untitled'
 
           return (
             <li
               key={section.id}
-              data-room-row={section.id}
+              data-section-row={section.id}
               className={`flex flex-wrap items-center gap-2 rounded-xl border bg-black/50 p-2 pr-3 transition-colors md:flex-nowrap ${
                 draggingId === section.id ? 'border-accent' : 'border-ink-line'
               }`}
@@ -139,7 +139,7 @@ export default function DashboardRoomList({
                 type="button"
                 data-handle={section.id}
                 aria-label={`Reorder ${title}, position ${index + 1} of ${shown.length}`}
-                aria-describedby="room-list-hint"
+                aria-describedby="section-list-hint"
                 onPointerDown={(event) => startDrag(event, section.id)}
                 onKeyDown={(event) => onHandleKey(event, section, index)}
                 className="flex h-10 w-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-gray-600 outline-none hover:text-gray-300 focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"

@@ -82,10 +82,10 @@ export async function GET(request: Request) {
     const feedOwner = username
       ? sections[0]?.profiles?.display_name || sections[0]?.profiles?.username || username
       : null
-    const feedTitle = feedOwner ? `${feedOwner} on Rheirs` : 'Rheirs - New sections'
+    const feedTitle = feedOwner ? `${feedOwner} on Rheirs` : 'Rheirs - New pages'
     const feedDescription = feedOwner
-      ? `New sections from ${feedOwner} on Rheirs`
-      : 'New sections from creators on Rheirs'
+      ? `New pages from ${feedOwner} on Rheirs`
+      : 'New pages from creators on Rheirs'
 
     const rssItems = sections
       .map((section: any) => {

@@ -36,13 +36,13 @@ const TRIGGER_MESSAGES: Record<Trigger, { title: string; description: string; ic
     icon: HardDrive,
   },
   sections: {
-    title: 'Section Limit Reached',
+    title: 'Page Limit Reached',
     description: "You've reached the limit of 50 sections. Upgrade to Premium for unlimited sections and build as many as you want.",
     icon: Layers,
   },
   video: {
     title: 'Video Blocks - Premium Only',
-    description: 'Video blocks are a Premium feature. Upgrade to embed videos in your sections with custom styling and controls.',
+    description: 'Video blocks are a Premium feature. Upgrade to embed videos in your pages with custom styling and controls.',
     icon: Film,
   },
   background: {
@@ -73,7 +73,7 @@ const PREMIUM_FEATURES: Array<{
   tone: string
 }> = [
   { key: 'storage', icon: HardDrive, feature: '10GB Storage', detail: '20x more space', tone: 'bg-sky-500/15 text-sky-300' },
-  { key: 'sections', icon: Layers, feature: 'Unlimited Sections', detail: 'Build endless sections', tone: 'bg-emerald-500/15 text-emerald-300' },
+  { key: 'sections', icon: Layers, feature: 'Unlimited Pages', detail: 'Build endless pages', tone: 'bg-emerald-500/15 text-emerald-300' },
   { key: 'video', icon: Video, feature: 'Video Blocks', detail: 'Embed videos with style', tone: 'bg-rose-500/15 text-rose-300' },
   { key: 'background', icon: Sparkles, feature: 'Animated Backgrounds', detail: 'Video, GIF and 5-image slideshows', tone: 'bg-purple-500/15 text-purple-300' },
   { key: 'badge', icon: Crown, feature: 'Premium Badge', detail: 'Stand out as a curator', tone: 'bg-amber-500/15 text-amber-300' },
@@ -149,7 +149,7 @@ export default function PremiumUpgradeDialog({
               <div className="relative mt-4 inline-block px-3 py-1.5 bg-red-500/10 border border-red-500/20 rounded-full text-xs">
                 <span className="text-red-400 font-medium">
                   {trigger === 'storage' && `${currentUsage.used} / ${currentUsage.limit}`}
-                  {trigger === 'sections' && `${currentUsage.used} / ${currentUsage.limit} sections`}
+                  {trigger === 'sections' && `${currentUsage.used} / ${currentUsage.limit} pages`}
                 </span>
               </div>
             )}

@@ -61,7 +61,7 @@ export async function PATCH(
       console.error('User profile:', JSON.stringify(profile, null, 2))
       console.error('Section ID:', sectionId)
       return NextResponse.json(
-        { error: `Failed to update section: ${error.message}` },
+        { error: `Failed to update page: ${error.message}` },
         { status: 500 }
       )
     }
@@ -131,7 +131,7 @@ export async function DELETE(
       .single()
 
     if (!section) {
-      return NextResponse.json({ error: 'Section not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 })
     }
 
     const sectionData = section as unknown as Section
@@ -167,7 +167,7 @@ export async function DELETE(
       console.error('User profile:', JSON.stringify(profile, null, 2))
       console.error('Section ID:', sectionId)
       return NextResponse.json(
-        { error: `Failed to delete section: ${error.message}` },
+        { error: `Failed to delete page: ${error.message}` },
         { status: 500 }
       )
     }
@@ -181,7 +181,7 @@ export async function DELETE(
 
     return NextResponse.json({
       success: true,
-      message: 'Section deleted successfully',
+      message: 'Page deleted successfully',
       sectionId,
       cloudinaryDeletion: deletionSummary
         ? {

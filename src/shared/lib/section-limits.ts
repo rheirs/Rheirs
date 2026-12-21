@@ -90,7 +90,7 @@ export async function checkSectionLimit(userId: string): Promise<SectionLimitChe
     return {
       allowed: false,
       limit,
-      error: `Section limit reached. You have ${limit.count} of ${limit.limit} sections. Upgrade to Premium for unlimited sections.`,
+      error: `Page limit reached. You have ${limit.count} of ${limit.limit} pages. Upgrade to Premium for unlimited pages.`,
     }
   }
   

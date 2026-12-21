@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     .single()
 
   if (!section) {
-    return NextResponse.json({ error: 'Section not found' }, { status: 404 })
+    return NextResponse.json({ error: 'Page not found' }, { status: 404 })
   }
 
   const profileData = section.profiles as unknown as { user_id: string }
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     console.log('[og-thumbnail] Section already has OG image, skipping')
     return NextResponse.json(
       { 
-        message: 'Section already has OG thumbnail',
+        message: 'Page already has OG thumbnail',
         url: section.og_image_url 
       },
       { headers: rateLimitResult.headers }
@@ -102,7 +102,7 @@ export async function POST(request: Request) {
       // Note: Image is uploaded but DB update failed
       // Could implement cleanup here, but not critical
       return NextResponse.json(
-        { error: 'Failed to update section' },
+        { error: 'Failed to update page' },
         { status: 500 }
       )
     }
