@@ -1,4 +1,5 @@
 import type { Block } from './types'
+import { getSectionImages } from './block-media'
 
 /**
  * Listing rule (decided): a profile is listed on the Profiles page when it has
@@ -86,17 +87,7 @@ export function countSectionItems(blocks: Block[] | null | undefined): number {
 
 /** First image in a section, used as the section cover on listing cards. */
 export function getSectionCover(blocks: Block[] | null | undefined): string | null {
-  if (!Array.isArray(blocks)) return null
-  for (const block of blocks) {
-    const content = block?.content
-    if (!content) continue
-    if (block.type === 'image' && content.image?.url) return content.image.url
-    if ((block.type === 'gallery' || block.type === 'carousel') && Array.isArray(content.images)) {
-      const first = content.images.find((img) => img?.url)
-      if (first) return first.url
-    }
-  }
-  return null
+  return getSectionImages(blocks)[0] ?? null
 }
 
 export interface ListedSection {
@@ -144,9 +135,4 @@ export interface ListedProfile {
   lastActiveAt: string | null
   /** Public sections only (visible = true). */
   sections: ListedSection[]
-}
-
-/** Public sections the visitor is allowed to see, given their NSFW preference. */
-export function visibleSections(profile: ListedProfile, nsfwEnabled: boolean): ListedSection[] {
-  return nsfwEnabled ? profile.sections : profile.sections.filter((section) => !section.isNsfw)
 }

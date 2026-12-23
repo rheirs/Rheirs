@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { Image as ImageIcon, Sparkles } from 'lucide-react'
-import { PublishedSection, Block } from '@/shared/lib/types'
+import { PublishedSection } from '@/shared/lib/types'
 import { slugify } from '@/shared/lib/slug'
+import { getPreviewImage, getSectionImages } from '@/shared/lib/block-media'
 import NSFWBadge from '@/shared/components/NSFWBadge'
 
 interface Props {
@@ -35,6 +36,7 @@ function isRecentlyUpdated(publishedAt: string, updatedAt?: string): { isNew: bo
 
 export default function SectionCard({ section, compact = false, hideRecencyBadges = false }: Props) {
   const previewImage = getPreviewImage(section.blocks)
+  const imageCount = getSectionImages(section.blocks).length
   const recency = isRecentlyUpdated(section.published_at, (section as any).updated_at)
   const isNew = !hideRecencyBadges && recency.isNew
   const isUpdated = !hideRecencyBadges && recency.isUpdated
@@ -150,60 +152,11 @@ export default function SectionCard({ section, compact = false, hideRecencyBadge
           <div className="flex items-center justify-end text-xs text-gray-500">
             <span className="shrink-0 flex items-center gap-1">
               <ImageIcon className="w-3 h-3" />
-              <span>{countImages(section.blocks)} {countImages(section.blocks) === 1 ? 'image' : 'images'}</span>
+              <span>{imageCount} {imageCount === 1 ? 'image' : 'images'}</span>
             </span>
           </div>
         </div>
       </div>
     </Link>
   )
-}
-
-function getPreviewImage(blocks: Block[]): string | null {
-  // Prioritize gallery blocks first (better showcase imagery)
-  const galleryBlock = blocks.find((b) => b.type === 'gallery')
-  if (galleryBlock && (galleryBlock.content as any).images?.[0]) {
-    const firstImage = (galleryBlock.content as any).images[0]
-    return firstImage.url || firstImage
-  }
-
-  const carouselBlock = blocks.find((b) => b.type === 'carousel')
-  if (carouselBlock && (carouselBlock.content as any).images?.[0]) {
-    const firstImage = (carouselBlock.content as any).images[0]
-    return firstImage.url || firstImage
-  }
-
-  const imageBlock = blocks.find((b) => b.type === 'image')
-  if (imageBlock && (imageBlock.content as any).image?.url) {
-    return (imageBlock.content as any).image.url
-  }
-
-  const audioBlock = blocks.find((b) => b.type === 'audio')
-  if (audioBlock && (audioBlock.content as any).coverArt) {
-    return (audioBlock.content as any).coverArt
-  }
-
-  return null
-}
-
-function countImages(blocks: Block[]): number {
-  let count = 0
-
-  blocks.forEach((block) => {
-    if (block.type === 'image') {
-      if ((block.content as any).imageUrl) {
-        count += 1
-      }
-    } else if (block.type === 'gallery') {
-      // Gallery block has multiple images
-      const images = (block.content as any).images || []
-      count += images.length
-    } else if (block.type === 'carousel') {
-      // Carousel block has multiple images
-      const images = (block.content as any).images || []
-      count += images.length
-    }
-  })
-
-  return count
 }

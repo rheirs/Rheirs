@@ -4,6 +4,7 @@ import { checkAdminRole } from '@/shared/lib/auth/admin-auth'
 import type { Metadata } from 'next'
 import SectionPageClient from './SectionPageClient'
 import { SITE_URL } from '@/shared/lib/site-url'
+import { slugify } from '@/shared/lib/slug'
 
 export const revalidate = 0 // Force dynamic rendering
 
@@ -83,8 +84,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   
   // Generate user-friendly URL for Open Graph
   const username = section.profiles.username
-  const sectionSlug = section.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
-  const canonicalUrl = `${SITE_URL}/${username}/${sectionSlug}`
+  // Same slug rule the /[username]/[section] route matches on. A title with no
+  // Latin letters or digits gives an empty slug, so keep the /s/ address then.
+  const sectionSlug = slugify(section.title)
+  const canonicalUrl = sectionSlug
+    ? `${SITE_URL}/${username}/${sectionSlug}`
+    : `${SITE_URL}/s/${params.sectionId}`
 
   return {
     title: `${section.title} by ${

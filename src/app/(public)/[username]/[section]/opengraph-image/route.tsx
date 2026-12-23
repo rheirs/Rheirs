@@ -1,3 +1,4 @@
+import { getPreviewImage } from '@/shared/lib/block-media'
 import { ImageResponse } from 'next/og'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { matchesSlug } from '@/shared/lib/slug'
@@ -6,54 +7,9 @@ export const runtime = 'edge'
 
 // Helper: get first image from blocks (prioritize gallery)
 // Note: Next.js ImageResponse only supports JPEG, PNG, GIF (not WebP)
-function getPreviewImage(blocks: any[]): string | null {
-  // Helper to check if image format is supported by Next.js ImageResponse
-  const isSupportedFormat = (url: string): boolean => {
-    const lower = url.toLowerCase()
-    return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || 
-           lower.endsWith('.png') || lower.endsWith('.gif') ||
-           lower.includes('.jpg?') || lower.includes('.jpeg?') ||
-           lower.includes('.png?') || lower.includes('.gif?')
-  }
-
-  const galleryBlock = blocks.find((b: any) => b.type === 'gallery')
-  if (galleryBlock?.content?.images) {
-    // Find first non-WebP image
-    for (const image of galleryBlock.content.images) {
-      const imageUrl = typeof image === 'string' ? image : image.url
-      if (imageUrl && typeof imageUrl === 'string' && isSupportedFormat(imageUrl)) {
-        return imageUrl
-      }
-    }
-  }
-
-  const carouselBlock = blocks.find((b: any) => b.type === 'carousel')
-  if (carouselBlock?.content?.images) {
-    for (const image of carouselBlock.content.images) {
-      const imageUrl = typeof image === 'string' ? image : image.url
-      if (imageUrl && typeof imageUrl === 'string' && isSupportedFormat(imageUrl)) {
-        return imageUrl
-      }
-    }
-  }
-
-  const imageBlock = blocks.find((b: any) => b.type === 'image')
-  if (imageBlock?.content?.image?.url) {
-    const url = imageBlock.content.image.url
-    if (isSupportedFormat(url)) {
-      return url
-    }
-  }
-
-  const audioBlock = blocks.find((b: any) => b.type === 'audio')
-  if (audioBlock?.content?.audioCoverUrl) {
-    const url = audioBlock.content.audioCoverUrl
-    if (isSupportedFormat(url)) {
-      return url
-    }
-  }
-
-  return null
+// next/og cannot draw WebP, so only these formats are used
+function isSupportedFormat(url: string): boolean {
+  return /\.(jpe?g|png|gif)(\?|$)/i.test(url)
 }
 
 export async function GET(
@@ -99,7 +55,7 @@ export async function GET(
     const name = profileData.display_name || profileData.username
     const banner = profileData.banner_url
     const ogImageUrl = section.og_image_url // JPEG thumbnail for OpenGraph
-    const previewImage = getPreviewImage(section.blocks || [])
+    const previewImage = getPreviewImage(section.blocks || [], isSupportedFormat)
 
     console.log('[Section OG] OG Image URL:', ogImageUrl)
     console.log('[Section OG] Preview image:', previewImage)

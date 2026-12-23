@@ -1,3 +1,0 @@
-Delete these old files (they were renamed earlier):
-src/app/(public)/_landing/RoomDemo.tsx
-src/features/sections/components/DashboardRoomList.tsx

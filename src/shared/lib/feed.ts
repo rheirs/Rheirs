@@ -1,5 +1,6 @@
 import { SITE_URL } from './site-url'
 import { slugify } from './slug'
+import { getSectionImages } from './block-media'
 
 export function escapeXml(text: string): string {
   return text
@@ -16,28 +17,7 @@ function blockContent(block: object): Record<string, unknown> {
 }
 
 export function extractThumbnail(blocks: unknown): string | null {
-  if (!Array.isArray(blocks)) {
-    return null
-  }
-
-  for (const block of blocks) {
-    if (!block || typeof block !== 'object') continue
-
-    const blockType = (block as { type?: string }).type
-    const content = blockContent(block)
-
-    if (blockType === 'image') {
-      if (typeof content.url === 'string' && content.url) return content.url
-    }
-
-    if (blockType === 'gallery' || blockType === 'carousel') {
-      const first = Array.isArray(content.images) ? content.images[0] : null
-      const url = first && typeof first === 'object' ? (first as { url?: unknown }).url : null
-      if (typeof url === 'string' && url) return url
-    }
-  }
-
-  return null
+  return getSectionImages(blocks)[0] ?? null
 }
 
 export function inferMimeType(url: string): string {
