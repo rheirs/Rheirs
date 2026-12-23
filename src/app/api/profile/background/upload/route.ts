@@ -115,7 +115,7 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await uploadFile(file.stream(), {
-      folder: `rheirs/${user.id}/profile-background`,
+      folder: `users/${user.id}/profile-background`,
       fileName: `bg-${Date.now()}.${file.name.split('.').pop()}`,
       contentType: file.type,
     })

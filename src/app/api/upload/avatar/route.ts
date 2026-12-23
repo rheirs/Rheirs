@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   // Automatically uses R2 (if configured) or falls back to Cloudinary
   try {
     const uploadResult = await uploadFile(file.stream(), {
-      folder: `rheirs/${user.id}/avatars`,
+      folder: `users/${user.id}/avatars`,
       fileName: file.name,
       contentType: file.type,
     })

@@ -74,7 +74,7 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await uploadFile(file.stream(), {
-      folder: `rheirs/${user.id}/og-banners`,
+      folder: `users/${user.id}/og-banners`,
       fileName: `og-banner-${profileId}.jpg`,
       contentType: 'image/jpeg',
     })

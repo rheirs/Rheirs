@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await streamToCloudinary(file.stream(), {
-      folder: `rheirs/${user.id}/avatars`,
+      folder: `users/${user.id}/avatars`,
       // Optimisation applied at delivery time via withAutoOptimisation(),
       // not at upload time — saves 200-800ms per upload.
     })

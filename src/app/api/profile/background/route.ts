@@ -71,7 +71,7 @@ export async function DELETE(request: Request) {
   }
 
   // Only ever delete objects inside this user's own folder, whatever the row says.
-  const ownPrefix = getPublicUrl(`rheirs/${user.id}/profile-background/`)
+  const ownPrefix = getPublicUrl(`users/${user.id}/profile-background/`)
   let freedBytes = 0
 
   await Promise.all(

@@ -118,7 +118,7 @@ export async function POST(request: Request) {
   try {
     const { uploadUrl, key, publicUrl } = await generatePresignedUploadUrl(
       {
-        folder: `rheirs/${user.id}/profile-background`,
+        folder: `users/${user.id}/profile-background`,
         fileName,
         contentType: fileType,
       },

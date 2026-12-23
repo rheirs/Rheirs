@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
   try {
     const result = await generatePresignedUploadUrl(
       {
-        folder: `rheirs/${user.id}/${folder}`,
+        folder: `users/${user.id}/${folder}`,
         fileName,
         contentType: normalizedType,
       },

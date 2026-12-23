@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
 
   // The file must live in this user's own background folder
-  const ownPrefix = getPublicUrl(`rheirs/${user.id}/profile-background/`)
+  const ownPrefix = getPublicUrl(`users/${user.id}/profile-background/`)
   if (!isOwnBackgroundUrl(publicUrl, ownPrefix)) {
     return NextResponse.json({ error: 'Invalid file location' }, { status: 400 })
   }

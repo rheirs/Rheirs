@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await uploadFile(file.stream(), {
-      folder: `rheirs/${user.id}/gallery`,
+      folder: `users/${user.id}/gallery`,
       fileName: file.name,
       contentType: file.type,
     })
