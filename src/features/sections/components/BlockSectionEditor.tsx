@@ -1,11 +1,13 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { ChevronDown, ChevronUp, Trash2, Plus, AlertCircle, Globe, Link2, Check, Image as ImagesIcon, FolderOpen, ShieldAlert, Code, Sparkles } from 'lucide-react'
+import { ChevronDown, ChevronUp, Trash2, Plus, AlertCircle, Globe, Link2, Check, Image as ImagesIcon, FolderOpen, ShieldAlert, Code, Sparkles, Lock } from 'lucide-react'
 import { Section, Block } from '@/shared/lib/types'
 import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
+import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
+import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
 import EmbedCodeDialog from '@/shared/components/EmbedCodeDialog'
 import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import { FileValidationDialog } from '@/shared/components/FileValidationDialog'
@@ -434,6 +436,7 @@ function BlockEditor({
   const [galleryOverIndex, setGalleryOverIndex] = useState<number | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const blockRef = useRef(block)
+  const locksAvailable = useBlockLocksAvailable()
   const imagesRef = useRef(block.content.images || [])
   const { queueFiles } = useUploadWorker()
   const { addToast } = useToast()
@@ -492,7 +495,9 @@ function BlockEditor({
       // Generate OG thumbnail if section needs it
       // Don't use a ref guard - rely on DB check via needsOGThumbnail
       try {
-        if (task.file) {
+        if (latestBlock.lock?.enabled) {
+          // A locked block's images must not become the public social-sharing preview
+        } else if (task.file) {
           const { needsOGThumbnail, generateAndUploadOGThumbnail } = await import('@/shared/lib/og-thumbnail')
           
           // Check if section needs OG thumbnail (DB query)
@@ -660,6 +665,54 @@ function BlockEditor({
           )}
         </div>
       </div>
+
+      {locksAvailable && block.type !== 'divider' && (
+        <div className="space-y-2 rounded-lg border border-ink-line bg-ink-field/50 px-3 py-2.5">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
+            <input
+              type="checkbox"
+              checked={!!block.lock?.enabled}
+              onChange={(e) =>
+                onUpdate({ lock: e.target.checked ? { enabled: true, hasCode: block.lock?.hasCode } : undefined })
+              }
+            />
+            <Lock size={12} aria-hidden="true" />
+            Require a code to view this block
+          </label>
+
+          {block.lock?.enabled && (
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={block.lock.code ?? ''}
+                onChange={(e) => onUpdate({ lock: { ...block.lock!, enabled: true, code: e.target.value } })}
+                maxLength={MAX_CODE_LENGTH}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Unlock code"
+                placeholder={block.lock.hasCode ? 'A code is set. Type a new one to change it' : 'Choose a code'}
+                className="ui-field"
+              />
+              <input
+                type="text"
+                value={block.lock.label ?? ''}
+                onChange={(e) => onUpdate({ lock: { ...block.lock!, enabled: true, label: e.target.value } })}
+                maxLength={80}
+                aria-label="Hint shown to visitors"
+                placeholder="Hint for visitors (optional), e.g. Patrons only"
+                className="ui-field"
+              />
+              <p className={`text-xs ${isLockPending(block) ? 'text-amber-400' : 'text-gray-500'}`}>
+                {isLockPending(block)
+                  ? `Not saved yet: choose a code of at least ${MIN_CODE_LENGTH} characters, or turn this off.`
+                  : !hasValidCode(block.lock) && (block.lock.code ?? '').length > 0
+                    ? `Codes need at least ${MIN_CODE_LENGTH} characters. The previous code still works until then.`
+                    : 'Visitors see a code field instead of this block. The code is stored scrambled and cannot be shown again, so write it down before you share it.'}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {block.type === 'text' && (
         <textarea

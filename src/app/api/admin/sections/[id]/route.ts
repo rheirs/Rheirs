@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
+import { getSupabaseServerClient, getSupabaseAdminClient } from '@/shared/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
 import { deleteCloudinaryAssets } from '@/shared/lib/cloudinary'
-import { extractCloudinaryUrls } from '@/shared/lib/section-assets'
+import { extractCloudinaryUrls, withLockedBlocks } from '@/shared/lib/section-assets'
 import { Section } from '@/shared/lib/types'
 
 /**
@@ -134,7 +134,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Page not found' }, { status: 404 })
     }
 
-    const sectionData = section as unknown as Section
+    const [sectionData] = await withLockedBlocks(getSupabaseAdminClient(), [section as unknown as Section])
     const cloudinaryUrls = extractCloudinaryUrls(sectionData)
 
     console.log(

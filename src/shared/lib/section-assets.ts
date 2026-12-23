@@ -70,6 +70,47 @@ export function extractCloudinaryUrls(section: Section): string[] {
   return extractStorageUrls(section)
 }
 
+type LockedBlocksClient = {
+  rpc: (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }>
+}
+
+/**
+ * Locked blocks (migration 057) keep their real content outside sections.blocks, so a
+ * plain extractStorageUrls() would miss their files. This puts the real content back
+ * into copies of the sections, for deletion and storage accounting only.
+ * Needs the service-role client; without it (or before the migration) sections are
+ * returned unchanged.
+ */
+export async function withLockedBlocks<T extends { id: string; blocks: Block[] }>(
+  admin: LockedBlocksClient | null,
+  sections: T[]
+): Promise<T[]> {
+  if (!admin || sections.length === 0) return sections
+
+  const { data, error } = await admin.rpc('get_locked_block_contents', {
+    p_section_ids: sections.map((section) => section.id),
+  })
+  if (error || !Array.isArray(data) || data.length === 0) return sections
+
+  const bySection = new Map<string, Map<string, { block_type: string; content: Block['content'] }>>()
+  for (const row of data as { section_id: string; block_id: string; block_type: string; content: Block['content'] }[]) {
+    if (!bySection.has(row.section_id)) bySection.set(row.section_id, new Map())
+    bySection.get(row.section_id)!.set(row.block_id, { block_type: row.block_type, content: row.content })
+  }
+
+  return sections.map((section) => {
+    const locked = bySection.get(section.id)
+    if (!locked) return section
+    return {
+      ...section,
+      blocks: section.blocks.map((block) => {
+        const real = locked.get(block.id)
+        return real ? { ...block, type: real.block_type as Block['type'], content: real.content } : block
+      }),
+    }
+  })
+}
+
 export function isCloudinaryUrl(url: string): boolean {
   try {
     return url.includes('cloudinary.com') || url.includes('res.cloudinary')

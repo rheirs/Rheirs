@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { RateLimits } from '@/shared/lib/rate-limit'
 import { deleteAccountBody } from '@/shared/lib/validation/account-schemas'
 import { deleteMultipleFiles } from '@/shared/lib/storage'
-import { extractStorageUrlsFromSections, isStorageUrl } from '@/shared/lib/section-assets'
+import { extractStorageUrlsFromSections, isStorageUrl, withLockedBlocks } from '@/shared/lib/section-assets'
 import { parseBackgroundSlides } from '@/shared/lib/background-slides'
 import type { Section } from '@/shared/lib/types'
 import {
@@ -86,7 +86,7 @@ export async function DELETE(request: Request) {
           profile.profile_background_url,
           profile.profile_background_poster_url,
           ...slideUrls,
-          ...extractStorageUrlsFromSections((sections ?? []) as Section[]),
+          ...extractStorageUrlsFromSections(await withLockedBlocks(admin, (sections ?? []) as Section[])),
         ].filter((u): u is string => typeof u === 'string' && isStorageUrl(u))
       )
     )

@@ -74,11 +74,31 @@ export interface ProfileCategory {
   created_at?: string
 }
 
+/**
+ * "Require a code" on a block (migration 057).
+ * In the owner's editor a locked block carries its real content plus this lock.
+ * Everywhere else (public pages, OG images, RSS, embeds) a locked block arrives as a
+ * placeholder: `locked: true`, empty content, no code. The real content is only
+ * released by /api/blocks/unlock when the right code is entered.
+ */
+export interface BlockLock {
+  enabled: boolean
+  /** Plaintext code, only while the owner is typing it; the database stores a hash. */
+  code?: string
+  /** Editor only: a code is already stored for this block. */
+  hasCode?: boolean
+  /** Optional hint shown to visitors above the code field. */
+  label?: string
+}
+
 export interface Block {
   id: string
   type: BlockType
   content: BlockContent
   position: number
+  /** Placeholder marker set by the database for locked blocks. */
+  locked?: boolean
+  lock?: BlockLock
 }
 
 export type BlockType =

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
+import { getSupabaseServerClient, getSupabaseAdminClient } from '@/shared/lib/supabase-server'
 import { deleteCloudinaryAssets } from '@/shared/lib/cloudinary'
-import { extractCloudinaryUrls } from '@/shared/lib/section-assets'
+import { extractCloudinaryUrls, withLockedBlocks } from '@/shared/lib/section-assets'
 import { Section } from '@/shared/lib/types'
 import { calculateBlocksStorage } from '@/shared/lib/section-storage'
 import { decrementStorageUsage } from '@/shared/lib/storage-quota'
@@ -155,7 +155,8 @@ export async function DELETE(
     }
 
     // Extract Cloudinary URLs and calculate storage from section blocks
-    const sectionData = section as unknown as Section
+    // Locked blocks keep their files outside sections.blocks, so add them back for cleanup
+    const [sectionData] = await withLockedBlocks(getSupabaseAdminClient(), [section as unknown as Section])
     const cloudinaryUrls = extractCloudinaryUrls(sectionData)
     const storageBytes = calculateBlocksStorage(sectionData.blocks || [])
 

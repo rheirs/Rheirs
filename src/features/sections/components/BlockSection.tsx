@@ -12,9 +12,11 @@ import {
   LinksBlock,
   AudioBlock,
 } from './blocks'
+import LockedBlock from './LockedBlock'
 import PagedReader, { ReaderImage } from './PagedReader'
 import ReadingToolbar from './ReadingToolbar'
 import { useIsWide, useReadingLayout } from '../hooks/useReadingLayout'
+import { useUnlockedBlocks } from '../hooks/useUnlockedBlocks'
 
 interface Props {
   section: Section
@@ -24,7 +26,9 @@ interface Props {
 const MIN_IMAGES_FOR_LAYOUT_SWITCH = 3
 
 export default function BlockSection({ section }: Props) {
-  const sortedBlocks = useMemo(() => [...section.blocks].sort((a, b) => a.position - b.position), [section.blocks])
+  // Locked blocks arrive as placeholders; the hook swaps in content the visitor has unlocked
+  const { blocks: openBlocks, sharedCode, handleUnlocked } = useUnlockedBlocks(section.id, section.blocks)
+  const sortedBlocks = useMemo(() => [...openBlocks].sort((a, b) => a.position - b.position), [openBlocks])
   const { mode, rtl, setMode, setRtl } = useReadingLayout()
   const isWide = useIsWide()
   const readerRef = useRef<HTMLDivElement>(null)
@@ -61,14 +65,17 @@ export default function BlockSection({ section }: Props) {
 
   const renderBlock = (block: (typeof sortedBlocks)[number]) => (
     <div key={block.id}>
-      {block.type === 'text' && <TextBlock block={block} />}
-      {block.type === 'image' && <ImageBlock block={block} />}
-      {block.type === 'gallery' && <GalleryBlock block={block} />}
-      {block.type === 'carousel' && <CarouselBlock block={block} />}
-      {block.type === 'quote' && <QuoteBlock block={block} />}
-      {block.type === 'divider' && <DividerBlock block={block} />}
-      {block.type === 'links' && <LinksBlock block={block} />}
-      {block.type === 'audio' && <AudioBlock block={block} />}
+      {block.locked && (
+        <LockedBlock sectionId={section.id} block={block} suggestedCode={sharedCode} onUnlocked={handleUnlocked} />
+      )}
+      {!block.locked && block.type === 'text' && <TextBlock block={block} />}
+      {!block.locked && block.type === 'image' && <ImageBlock block={block} />}
+      {!block.locked && block.type === 'gallery' && <GalleryBlock block={block} />}
+      {!block.locked && block.type === 'carousel' && <CarouselBlock block={block} />}
+      {!block.locked && block.type === 'quote' && <QuoteBlock block={block} />}
+      {!block.locked && block.type === 'divider' && <DividerBlock block={block} />}
+      {!block.locked && block.type === 'links' && <LinksBlock block={block} />}
+      {!block.locked && block.type === 'audio' && <AudioBlock block={block} />}
     </div>
   )
 
@@ -94,7 +101,9 @@ export default function BlockSection({ section }: Props) {
               <PagedReader images={readerImages} mode={effectiveMode as 'single' | 'spread'} rtl={rtl} />
             </div>
             {/* Text, links, audio and the like stay available below the reader */}
-            {sortedBlocks.filter((block) => block.type !== 'image' && block.type !== 'gallery').map(renderBlock)}
+            {sortedBlocks
+              .filter((block) => block.locked || (block.type !== 'image' && block.type !== 'gallery'))
+              .map(renderBlock)}
           </div>
         ) : (
           <div className="space-y-6">{sortedBlocks.map(renderBlock)}</div>

@@ -6,6 +6,14 @@ import { Section, Block } from '@/shared/lib/types'
 import type { Json } from '@/types/supabase'
 import { useToast } from '@/shared/components/Toast'
 import { validateSectionTitle } from '@/shared/lib/content-moderation'
+import {
+  blocksForSave,
+  hasLockedBlocks,
+  hasPendingLock,
+  markLocksSaved,
+  mergeOwnerLocked,
+  type OwnerLockedRow,
+} from '@/shared/lib/block-locks'
 
 export type SectionEdit = {
   title: string
@@ -58,7 +66,20 @@ export function useSections(profileId: string | undefined) {
         .order('position')
 
       if (sectionsData) {
-        const typed = sectionsData as unknown as Section[]
+        let typed = sectionsData as unknown as Section[]
+
+        // Locked blocks come back from the database as empty placeholders. The owner's
+        // real content is fetched separately (migration 057); if that is not installed
+        // yet, the call simply fails and nothing is merged.
+        if (typed.some((s) => (s.blocks || []).some((b) => b.locked))) {
+          const { data: lockedRows, error: lockedError } = await (supabase as any).rpc('get_owner_locked_blocks', {
+            p_profile_id: id,
+          })
+          if (!lockedError && Array.isArray(lockedRows)) {
+            typed = mergeOwnerLocked(typed, lockedRows as OwnerLockedRow[])
+          }
+        }
+
         setSections(typed)
         sectionsRef.current = typed
         
@@ -120,7 +141,11 @@ export function useSections(profileId: string | undefined) {
     // async DB call to detect whether new images landed while we waited.
     const blocksSnapshotJSON = JSON.stringify(edits.blocks)
 
-    console.log('[useSections] Auto-saving section:', id, edits)
+    // A block set to "Require a code" without a usable code yet: wait until the owner
+    // finishes typing it (or turns the lock off) instead of saving it unprotected.
+    if (hasPendingLock(edits.blocks)) return
+
+    console.log('[useSections] Auto-saving section:', id)
 
     if (edits.title) {
       const titleValidation = validateSectionTitle(edits.title)
@@ -136,7 +161,7 @@ export function useSections(profileId: string | undefined) {
       .from('sections')
       .update({
         title: edits.title,
-        blocks: edits.blocks as unknown as Json,
+        blocks: blocksForSave(edits.blocks) as unknown as Json,
         visible: edits.visible,
         is_nsfw: edits.is_nsfw || false,
         updated_at: new Date().toISOString(),
@@ -168,9 +193,12 @@ export function useSections(profileId: string | undefined) {
             is_nsfw: savedData.is_nsfw || false,
             // Only take DB blocks if nothing changed locally during the save.
             // If uploads landed during the round-trip, keep the newer local blocks.
-            blocks: blocksChangedDuringFlight
-              ? (current?.blocks || savedData.blocks || [])
-              : (savedData.blocks || []),
+            // Locked blocks come back from the database as placeholders, so when any exist
+            // the editor keeps its own copy, which holds the real content.
+            blocks:
+              blocksChangedDuringFlight || hasLockedBlocks(current?.blocks || [])
+                ? markLocksSaved(current?.blocks || savedData.blocks || [])
+                : (savedData.blocks || []),
           },
         }
       })
@@ -225,13 +253,18 @@ export function useSections(profileId: string | undefined) {
         }
       }
 
+      if (hasPendingLock(edits.blocks)) {
+        addToast('info', 'Set a code of at least 4 characters, or turn the lock off, to save this page')
+        return
+      }
+
       setSavingSectionId(id)
 
       const { error, data } = await supabase
         .from('sections')
         .update({
           title: edits.title,
-          blocks: edits.blocks as unknown as Json,
+          blocks: blocksForSave(edits.blocks) as unknown as Json,
           visible: edits.visible,
           is_nsfw: edits.is_nsfw || false,
           updated_at: new Date().toISOString(),
@@ -245,17 +278,19 @@ export function useSections(profileId: string | undefined) {
           addToast('success', 'Page saved successfully!')
         }
         const savedData = data as unknown as Section
+        // With locked blocks the database returns placeholders; keep the editor's real content
+        const savedBlocks = hasLockedBlocks(edits.blocks) ? markLocksSaved(edits.blocks) : savedData.blocks || []
         setSectionEdits((prev) => ({
           ...prev,
           [id]: {
             title: savedData.title,
-            blocks: savedData.blocks || [],
+            blocks: savedBlocks,
             visible: savedData.visible ?? true,
             is_nsfw: savedData.is_nsfw || false,
           },
         }))
         setSections((prev) => {
-          const next = prev.map((s) => (s.id === id ? savedData : s))
+          const next = prev.map((s) => (s.id === id ? { ...savedData, blocks: savedBlocks } : s))
           sectionsRef.current = next
           return next
         })

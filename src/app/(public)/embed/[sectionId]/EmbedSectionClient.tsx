@@ -11,6 +11,8 @@ import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
 import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
 import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
 import { ExternalLink } from 'lucide-react'
+import LockedBlock from '@/features/sections/components/LockedBlock'
+import { useUnlockedBlocks } from '@/features/sections/hooks/useUnlockedBlocks'
 
 interface Props {
   section: Section
@@ -23,6 +25,7 @@ interface Props {
 }
 
 export default function EmbedSectionClient({ section, creator, theme }: Props) {
+  const { blocks: openBlocks, sharedCode, handleUnlocked } = useUnlockedBlocks(section.id, section.blocks)
   const sectionUrl = `${window.location.origin}/${creator.username}/${encodeURIComponent(section.title.toLowerCase().replace(/\s+/g, '-'))}`
 
   return (
@@ -65,9 +68,20 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
         </div>
 
         <div className="space-y-6">
-          {section.blocks
+          {[...openBlocks]
             .sort((a, b) => a.position - b.position)
             .map((block) => {
+              if (block.locked) {
+                return (
+                  <LockedBlock
+                    key={block.id}
+                    sectionId={section.id}
+                    block={block}
+                    suggestedCode={sharedCode}
+                    onUnlocked={handleUnlocked}
+                  />
+                )
+              }
               switch (block.type) {
                 case 'text':
                   return <TextBlock key={block.id} block={block} />
