@@ -1,3 +1,4 @@
+import OwnerTheme from '@/features/theme/OwnerTheme'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { notFound } from 'next/navigation'
 import EmbedSectionClient from './EmbedSectionClient'
@@ -30,11 +31,14 @@ export default async function EmbedSectionPage({ params, searchParams }: Props) 
   }
 
   return (
-    <EmbedSectionClient 
-      section={section} 
-      creator={section.profiles}
-      theme={searchParams.theme || 'dark'}
-    />
+    <>
+      <OwnerTheme profileId={section.profile_id} />
+      <EmbedSectionClient
+        section={section}
+        creator={section.profiles}
+        theme={searchParams.theme || 'dark'}
+      />
+    </>
   )
 }
 

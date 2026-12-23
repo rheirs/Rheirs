@@ -32,7 +32,7 @@ export default function AccountSettingsPage() {
 
   if (loading || !profile || !email) {
     return (
-      <div className="min-h-screen bg-black text-white">
+      <div className="min-h-screen text-white">
         <div className="max-w-2xl mx-auto px-6 py-12 space-y-6 animate-pulse" aria-busy="true">
           <div className="h-8 w-56 rounded bg-ink-raised" />
           <div className="h-48 rounded-xl bg-ink-raised border border-ink-line" />
@@ -43,7 +43,7 @@ export default function AccountSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white">
       <div className="max-w-2xl mx-auto px-6 py-12 space-y-6">
         <div>
           <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-gray-400 hover:text-white transition mb-4">

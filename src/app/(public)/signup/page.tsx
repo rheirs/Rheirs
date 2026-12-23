@@ -200,7 +200,7 @@ export default function SignupPage() {
         onSkip={handleAvatarSkip}
       />
 
-      <div className="min-h-screen flex items-center justify-center bg-black p-4">
+      <div className="min-h-screen flex items-center justify-center p-4">
       <div className="max-w-md w-full border border-gray-800 p-10 rounded-lg bg-black">
         <h1 className="text-4xl font-serif text-center mb-2">Create Account</h1>
         <p className="text-gray-400 text-center mb-8 text-sm">Start showcasing your pages</p>

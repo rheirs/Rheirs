@@ -102,7 +102,7 @@ export default function NSFWProfileGate({ identity }: { identity: NSFWProfileIde
   const busy = phase === 'checking' || phase === 'loading'
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white">
       <div className="max-w-xl mx-auto px-6 py-20 text-center">
         <div className="w-28 h-28 rounded-full border border-gray-800 bg-gray-900 mx-auto mb-6 overflow-hidden flex items-center justify-center">
           {identity.avatar_url ? (

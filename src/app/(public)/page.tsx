@@ -31,7 +31,7 @@ export default function HomePage() {
       {/* Logged-in visitors go to the Profiles page */}
       <AuthRedirect />
 
-      <main className="min-h-screen bg-black text-white">
+      <main className="min-h-screen text-white">
         {/* Hero and demo */}
         <section className={`${sectionShell} grid grid-cols-1 items-center gap-14 pb-24 pt-16 md:pt-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16`}>
           <div className="max-w-xl">

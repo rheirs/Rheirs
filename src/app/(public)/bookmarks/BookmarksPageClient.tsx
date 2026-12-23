@@ -108,7 +108,7 @@ export default function BookmarksPageClient({ initialBookmarks }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="mb-8">
           <h1 className="text-4xl font-serif font-bold text-white mb-2 flex items-center gap-3">

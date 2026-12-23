@@ -20,7 +20,7 @@ export default async function AdultCreatorsPage() {
 
   if (access !== 'allowed') {
     return (
-      <div className="min-h-screen bg-black px-6 py-24 text-center">
+      <div className="min-h-screen px-6 py-24 text-center">
         <h1 className="mb-3 text-3xl font-serif font-semibold text-white">Adult content is off</h1>
         <p className="mb-6 text-gray-400">Turn it on and confirm your age in your account settings.</p>
         <Link

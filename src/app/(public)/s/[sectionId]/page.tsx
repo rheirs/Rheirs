@@ -1,3 +1,4 @@
+import OwnerTheme from '@/features/theme/OwnerTheme'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { notFound } from 'next/navigation'
 import { checkAdminRole } from '@/shared/lib/auth/admin-auth'
@@ -42,11 +43,14 @@ export default async function FocusedSectionPage({ params }: Props) {
   const userIsAdmin = adminCheck.isAdmin
 
   return (
-    <SectionPageClient
-      section={section}
-      otherSectionsCount={otherSectionsCount}
-      userIsAdmin={userIsAdmin}
-    />
+    <>
+      <OwnerTheme profileId={section.profile_id} />
+      <SectionPageClient
+        section={section}
+        otherSectionsCount={otherSectionsCount}
+        userIsAdmin={userIsAdmin}
+      />
+    </>
   )
 }
 

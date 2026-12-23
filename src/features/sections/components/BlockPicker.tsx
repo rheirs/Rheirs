@@ -15,70 +15,60 @@ const BLOCK_OPTIONS = [
     label: 'Text',
     description: 'Rich text with headings & lists',
     icon: Type,
-    color: 'from-blue-900/40 to-blue-950/40 border-blue-800/40',
   },
   {
     type: 'image' as const,
     label: 'Image',
     description: 'Single image with caption',
     icon: Image,
-    color: 'from-purple-950/40 to-purple-900/40 border-purple-800/40',
   },
   {
     type: 'gallery' as const,
     label: 'Gallery',
     description: 'Grid of multiple images',
     icon: Grid,
-    color: 'from-rose-950/40 to-rose-900/40 border-rose-800/40',
   },
   {
     type: 'carousel' as const,
     label: 'Carousel',
     description: 'Slideshow with navigation',
     icon: LayoutList,
-    color: 'from-amber-950/40 to-amber-900/40 border-amber-800/40',
   },
   {
     type: 'quote' as const,
     label: 'Quote',
     description: 'Testimonial or highlight',
     icon: Quote,
-    color: 'from-emerald-950/40 to-emerald-900/40 border-emerald-800/40',
   },
   {
     type: 'divider' as const,
     label: 'Divider',
     description: 'Visual separator',
     icon: Minus,
-    color: 'from-gray-900/40 to-gray-950/40 border-ink-line/40',
   },
   {
     type: 'links' as const,
     label: 'Links',
     description: 'Button-style external links',
     icon: Link,
-    color: 'from-cyan-950/40 to-cyan-900/40 border-cyan-800/40',
   },
   {
     type: 'music' as const,
     label: 'Music',
     description: 'Search songs or paste Spotify & SoundCloud links',
     icon: Music,
-    color: 'from-fuchsia-950/40 to-fuchsia-900/40 border-fuchsia-800/40',
   },
   {
     type: 'embed' as const,
     label: 'Embed',
     description: 'YouTube, Spotify, iframes & more',
     icon: Code2,
-    color: 'from-indigo-950/40 to-indigo-900/40 border-indigo-800/40',
   },
   {
     type: 'guestbook' as const,
     label: 'Guestbook',
     description: 'Visitors can leave a short note',
     icon: MessageSquare,
-    color: 'from-teal-950/40 to-teal-900/40 border-teal-800/40',
   },
 ]
 
@@ -120,7 +110,7 @@ export default function BlockPicker({ isOpen, onClose, onSelectBlock }: Props) {
               <button
                 key={block.type}
                 onClick={() => handleSelect(block.type)}
-                className={`group relative p-4 rounded-lg border bg-gradient-to-br ${block.color} transition-all duration-200 text-left hover:scale-[1.02] hover:brightness-125`}
+                className="group relative p-4 rounded-lg border border-white/10 theme-tile transition-all duration-200 text-left hover:scale-[1.02] hover:brightness-125"
               >
                 <div className="flex items-center gap-3 mb-2">
                   <div className="p-2 rounded-lg bg-black/60 group-hover:bg-black/80 transition">
@@ -129,7 +119,7 @@ export default function BlockPicker({ isOpen, onClose, onSelectBlock }: Props) {
                   <h4 className="text-base font-medium text-gray-200">{block.label}</h4>
                 </div>
 
-                <p className="text-xs text-gray-500 leading-relaxed">{block.description}</p>
+                <p className="text-xs text-gray-300 leading-relaxed">{block.description}</p>
 
                 <div className="absolute inset-0 rounded-lg ring-1 ring-white/0 group-hover:ring-white/10 transition pointer-events-none" />
               </button>

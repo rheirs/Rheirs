@@ -114,7 +114,7 @@ function EditSectionInner() {
 
   if (loading || !sectionsLoaded || leaving) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="h-12 w-12 border-4 border-gray-800 border-t-white rounded-full animate-spin mx-auto" />
           <p className="text-gray-400 mt-4">{leaving ? 'Saving...' : 'Loading section...'}</p>
@@ -125,7 +125,7 @@ function EditSectionInner() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+      <div className="min-h-screen text-white flex items-center justify-center">
         <p className="text-gray-400">Profile not found</p>
       </div>
     )
@@ -133,7 +133,7 @@ function EditSectionInner() {
 
   if (!section || !edit) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center px-6">
+      <div className="min-h-screen text-white flex items-center justify-center px-6">
         <div className="text-center">
           <p className="text-gray-300 mb-2">Page not found</p>
           <p className="text-sm text-gray-500 mb-6">
@@ -151,7 +151,7 @@ function EditSectionInner() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white">
       {isAnySaving && (
         <div className="fixed top-4 right-4 z-50 bg-gray-900 border border-gray-800 rounded-lg px-4 py-2 shadow-lg">
           <div className="flex items-center gap-2 text-sm">
@@ -210,7 +210,7 @@ function EditSectionInner() {
 // useSearchParams requires a Suspense boundary for statically rendered pages
 export default function EditSectionPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+    <Suspense fallback={<div className="min-h-screen" />}>
       <EditSectionInner />
     </Suspense>
   )

@@ -52,7 +52,7 @@ export default async function LabelPage({ params }: PageProps) {
   )
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="text-center mb-10">
           <Link href="/creators" className="text-sm text-gray-500 hover:text-white transition">

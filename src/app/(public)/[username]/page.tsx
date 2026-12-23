@@ -1,3 +1,4 @@
+import OwnerTheme from '@/features/theme/OwnerTheme'
 import { Profile, Section } from '@/shared/lib/types'
 import ProfileCard from '@/features/profile/components/ProfileCard'
 import NSFWProfileGate from '@/features/profile/components/NSFWProfileGate'
@@ -170,6 +171,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
   return (
     <>
+      <OwnerTheme profileId={profile.id} />
       {verified.map((url) => <link key={url} rel="me" href={url} />)}
       <script
         type="application/ld+json"

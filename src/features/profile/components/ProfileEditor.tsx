@@ -11,6 +11,7 @@ import { FileValidationDialog } from '@/shared/components/FileValidationDialog'
 import { validateImageFile } from '@/shared/lib/image-compress'
 import ProfileBackgroundEditor from './ProfileBackgroundEditor'
 import ProfileLabelsEditor from './ProfileLabelsEditor'
+import ThemeEditor from '@/features/theme/ThemeEditor'
 import MusicSearch from '@/features/music/components/MusicSearch'
 import { appleLinkFrom, embedFor, toProfileMusicUrl } from '@/shared/lib/music'
 
@@ -693,6 +694,8 @@ export default function ProfileEditor({ profile, onSaved }: Props) {
                 </button>
               )}
             </div>
+
+            <ThemeEditor profileId={profile.id} />
 
             <ProfileLabelsEditor initialLabels={profile.labels || []} onSaved={onSaved} />
 

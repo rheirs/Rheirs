@@ -260,7 +260,7 @@ export default function AdminReportsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       <ConfirmDialog
         isOpen={confirmAction.type !== null}
         onClose={() => setConfirmAction({ type: null, sectionId: null, reportId: null })}

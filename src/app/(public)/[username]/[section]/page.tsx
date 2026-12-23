@@ -1,3 +1,4 @@
+import OwnerTheme from '@/features/theme/OwnerTheme'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { Profile, Section } from '@/shared/lib/types'
 import { matchesSlug } from '@/shared/lib/slug'
@@ -149,13 +150,14 @@ export default async function SectionPage({ params }: PageProps) {
 
   return (
     <>
+      <OwnerTheme profileId={profile.id} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       
-      <div className="min-h-screen bg-black text-white">
-        <div className="border-b border-gray-800 bg-gradient-to-b from-black to-gray-950">
+      <div className="min-h-screen text-white">
+        <div className="border-b border-gray-800">
           <div className="container mx-auto px-6 py-8 max-w-4xl">
             <div className="flex items-center gap-6">
               {profile.avatar_url && (

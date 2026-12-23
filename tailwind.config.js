@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(${name}) / <alpha-value>)`
+
 module.exports = {
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
@@ -32,18 +34,23 @@ module.exports = {
         '7xl': ['clamp(2.5rem, 1.7rem + 3.4vw, 4rem)', { lineHeight: '1.05', letterSpacing: '-0.03em' }],
         '8xl': ['clamp(2.75rem, 1.8rem + 4vw, 4.5rem)', { lineHeight: '1', letterSpacing: '-0.035em' }],
       },
+      // Backgrounds only, so text-black on white buttons and black image fades stay black
+      backgroundColor: {
+        black: v('--surface'),
+        gray: { 900: v('--raised'), 950: v('--surface') },
+      },
       colors: {
         // 3-colour system: (1) neutral ink surfaces, (2) white text, (3) one accent.
         ink: {
-          DEFAULT: '#000000', // page
-          raised: '#0f0f0f',  // cards / panels
-          field: '#181818',   // inputs (lighter than the card so they read as "fillable")
-          line: '#2a2a2a',    // borders
-          'line-strong': '#3d3d3d',
+          DEFAULT: v('--surface'),
+          raised: v('--raised'),
+          field: v('--field'),
+          line: v('--line'),
+          'line-strong': v('--line-strong'),
         },
         accent: {
-          DEFAULT: '#7c9cff', // focus rings, active states, saving indicator
-          soft: 'rgba(124,156,255,0.14)',
+          DEFAULT: v('--accent'), // focus rings, active states, saving indicator
+          soft: 'rgb(var(--accent) / 0.14)',
         },
         // Every existing blue-* class now resolves to the one accent family,
         // so links and primary actions share a single blue.
@@ -52,8 +59,8 @@ module.exports = {
           100: '#dde5ff',
           200: '#c3d0ff',
           300: '#a5b8ff',
-          400: '#8fabff',
-          500: '#7c9cff',
+          400: v('--accent'),
+          500: v('--accent'),
           600: '#4f73ee',
           700: '#3f5fd1',
           800: '#324aa3',

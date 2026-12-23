@@ -118,7 +118,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-black">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="h-12 w-12 border-4 border-gray-800 border-t-white rounded-full animate-spin mx-auto" />
           <p className="text-gray-400 mt-4">Loading your dashboard...</p>
@@ -129,7 +129,7 @@ export default function DashboardPage() {
 
   if (!profile) {
     return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
+      <div className="min-h-screen text-white flex items-center justify-center">
         <div className="text-center">
           <p className="text-gray-400">Profile not found</p>
           <button
@@ -144,7 +144,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen text-white">
       {isAnySaving && (
         <div className="fixed top-4 right-4 z-50 bg-ink-raised border border-ink-line rounded-lg px-4 py-2 shadow-lg">
           <div className="flex items-center gap-2 text-sm">

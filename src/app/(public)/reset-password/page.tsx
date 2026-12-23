@@ -74,7 +74,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-black p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="ui-card max-w-md w-full p-8 sm:p-10">
         <h1 className="text-4xl font-serif text-center mb-2">New password</h1>
 

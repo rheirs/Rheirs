@@ -67,7 +67,7 @@ export default function SectionPageClient({
   // Show loading state during hydration
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-gray-400">Loading...</div>
       </div>
     )
@@ -83,7 +83,7 @@ export default function SectionPageClient({
           onCancel={() => setShowAgeGate(false)}
         />
 
-        <div className="min-h-screen bg-black">
+        <div className="min-h-screen">
           <ScrollProgress />
 
           <div className="max-w-4xl mx-auto px-4 py-8">
@@ -149,7 +149,7 @@ export default function SectionPageClient({
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen">
       <ScrollProgress />
 
       <div className="max-w-4xl mx-auto px-4 py-8">

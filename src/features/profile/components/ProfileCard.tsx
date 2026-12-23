@@ -478,7 +478,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
 // don't need to add their own boundary.
 export default function ProfileCard(props: Props) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+    <Suspense fallback={<div className="min-h-screen" />}>
       <ProfileCardInner {...props} />
     </Suspense>
   )

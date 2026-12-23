@@ -1,3 +1,4 @@
+import ViewerTheme from '@/features/theme/ViewerTheme'
 import UploadVerifyGate from '@/shared/components/UploadVerifyGate'
 import '@/styles/globals.css'
 import type { Metadata } from 'next'
@@ -112,6 +113,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
         />
+        <ViewerTheme />
         <AudioPlayerProvider>
           <ToastProvider>
             <SmoothScroll />
