@@ -111,9 +111,15 @@ export type BlockType =
   | 'links'
   | 'audio'
   | 'embed'
+  | 'guestbook'
 
 export interface BlockContent {
   text?: string
+
+  // Guestbook block (migration 058). The notes themselves live in guestbook_notes, not here.
+  guestbookPrompt?: string
+  /** Show notes at once. Off (the default) means the owner approves each note first. */
+  guestbookAutoApprove?: boolean
 
   image?: {
     url: string

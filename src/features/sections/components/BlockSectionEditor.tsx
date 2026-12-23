@@ -6,6 +6,7 @@ import { Section, Block } from '@/shared/lib/types'
 import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
+import GuestbookEditor from './GuestbookEditor'
 import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
 import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
 import EmbedCodeDialog from '@/shared/components/EmbedCodeDialog'
@@ -666,7 +667,7 @@ function BlockEditor({
         </div>
       </div>
 
-      {locksAvailable && block.type !== 'divider' && (
+      {locksAvailable && block.type !== 'divider' && block.type !== 'guestbook' && (
         <div className="space-y-2 rounded-lg border border-ink-line bg-ink-field/50 px-3 py-2.5">
           <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
             <input
@@ -713,6 +714,8 @@ function BlockEditor({
           )}
         </div>
       )}
+
+      {block.type === 'guestbook' && <GuestbookEditor block={block} sectionId={sectionId} onUpdate={onUpdate} />}
 
       {block.type === 'text' && (
         <textarea
@@ -1939,6 +1942,8 @@ function getDefaultContent(type: Block['type']): Block['content'] {
       return {}
     case 'embed':
       return { embedUrl: '', embedType: 'generic', aspectRatio: '16/9', height: 400 }
+    case 'guestbook':
+      return { guestbookPrompt: '', guestbookAutoApprove: false }
     default:
       return {}
   }

@@ -1,6 +1,6 @@
 'use client'
 
-import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2 } from 'lucide-react'
+import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2, MessageSquare } from 'lucide-react'
 import { Block } from '@/shared/lib/types'
 
 interface Props {
@@ -65,6 +65,13 @@ const BLOCK_OPTIONS = [
     description: 'YouTube, Spotify, iframes & more',
     icon: Code2,
     color: 'from-indigo-950/40 to-indigo-900/40 border-indigo-800/40',
+  },
+  {
+    type: 'guestbook' as const,
+    label: 'Guestbook',
+    description: 'Visitors can leave a short note',
+    icon: MessageSquare,
+    color: 'from-teal-950/40 to-teal-900/40 border-teal-800/40',
   },
 ]
 

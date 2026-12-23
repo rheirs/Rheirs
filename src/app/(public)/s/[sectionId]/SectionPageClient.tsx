@@ -10,17 +10,7 @@ import ShareButton from '@/features/sections/components/ShareButton'
 import BookmarkButton from '@/shared/components/BookmarkButton'
 import ScrollProgress from '@/features/sections/components/ScrollProgress'
 import AgeVerificationModal from '@/shared/components/AgeVerificationModal'
-import TextBlock from '@/features/sections/components/blocks/TextBlock'
-import ImageBlock from '@/features/sections/components/blocks/ImageBlock'
-import GalleryBlock from '@/features/sections/components/blocks/GalleryBlock'
-import CarouselBlock from '@/features/sections/components/blocks/CarouselBlock'
-import QuoteBlock from '@/features/sections/components/blocks/QuoteBlock'
-import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
-import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
-import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
-import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
-import LockedBlock from '@/features/sections/components/LockedBlock'
-import { useUnlockedBlocks } from '@/features/sections/hooks/useUnlockedBlocks'
+import BlockList from '@/features/sections/components/BlockList'
 
 interface Props {
   section: any
@@ -37,7 +27,6 @@ export default function SectionPageClient({
   const [showAgeGate, setShowAgeGate] = useState(false)
   const [showContent, setShowContent] = useState(false)
   const [mounted, setMounted] = useState(false)
-  const { blocks: openBlocks, sharedCode, handleUnlocked } = useUnlockedBlocks(section.id, section.blocks || [])
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -234,41 +223,7 @@ export default function SectionPageClient({
 
         <>
           <div className="space-y-6 mb-12">
-            {openBlocks.map((block: any) => {
-              if (block.locked) {
-                return (
-                  <LockedBlock
-                    key={block.id}
-                    sectionId={section.id}
-                    block={block}
-                    suggestedCode={sharedCode}
-                    onUnlocked={handleUnlocked}
-                  />
-                )
-              }
-              switch (block.type) {
-                case 'text':
-                  return <TextBlock key={block.id} block={block} />
-                case 'image':
-                  return <ImageBlock key={block.id} block={block} />
-                case 'gallery':
-                  return <GalleryBlock key={block.id} block={block} />
-                case 'carousel':
-                  return <CarouselBlock key={block.id} block={block} />
-                case 'quote':
-                  return <QuoteBlock key={block.id} block={block} />
-                case 'divider':
-                  return <DividerBlock key={block.id} block={block} />
-                case 'links':
-                  return <LinksBlock key={block.id} block={block} />
-                case 'audio':
-                  return <AudioBlock key={block.id} block={block} />
-                case 'embed':
-                  return <EmbedBlock key={block.id} block={block} />
-                default:
-                  return null
-              }
-            })}
+            <BlockList sectionId={section.id} blocks={section.blocks || []} />
           </div>
         </>
 

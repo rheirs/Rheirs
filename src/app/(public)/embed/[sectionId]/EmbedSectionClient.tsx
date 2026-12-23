@@ -10,6 +10,7 @@ import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
 import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
 import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
 import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
+import GuestbookBlock from '@/features/sections/components/blocks/GuestbookBlock'
 import { ExternalLink } from 'lucide-react'
 import LockedBlock from '@/features/sections/components/LockedBlock'
 import { useUnlockedBlocks } from '@/features/sections/hooks/useUnlockedBlocks'
@@ -101,6 +102,8 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
                   return <AudioBlock key={block.id} block={block} />
                 case 'embed':
                   return <EmbedBlock key={block.id} block={block} />
+                case 'guestbook':
+                  return <GuestbookBlock key={block.id} block={block} sectionId={section.id} />
                 default:
                   return null
               }

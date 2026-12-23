@@ -5,20 +5,12 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { resolveRenamedUsername } from '@/shared/lib/username-redirect'
 import type { Metadata } from 'next'
 import ViewTracker from '@/features/sections/components/ViewTracker'
+import BlockList from '@/features/sections/components/BlockList'
 import ReportButton from '@/features/sections/components/ReportButton'
 import ShareButton from '@/features/sections/components/ShareButton'
 import BookmarkButton from '@/shared/components/BookmarkButton'
 import { checkAdminRole } from '@/shared/lib/auth/admin-auth'
 
-import TextBlock from '@/features/sections/components/blocks/TextBlock'
-import ImageBlock from '@/features/sections/components/blocks/ImageBlock'
-import GalleryBlock from '@/features/sections/components/blocks/GalleryBlock'
-import CarouselBlock from '@/features/sections/components/blocks/CarouselBlock'
-import QuoteBlock from '@/features/sections/components/blocks/QuoteBlock'
-import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
-import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
-import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
-import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
 import { SITE_URL } from '@/shared/lib/site-url'
 
 // ISR: revalidate every 60 seconds, matching the profile page.
@@ -214,32 +206,7 @@ export default async function SectionPage({ params }: PageProps) {
                 This page is empty.
               </p>
             ) : (
-              activeSection.blocks
-                .sort((a, b) => a.position - b.position)
-                .map((block) => {
-                  switch (block.type) {
-                    case 'text':
-                      return <TextBlock key={block.id} block={block} />
-                    case 'image':
-                      return <ImageBlock key={block.id} block={block} />
-                    case 'gallery':
-                      return <GalleryBlock key={block.id} block={block} />
-                    case 'carousel':
-                      return <CarouselBlock key={block.id} block={block} />
-                    case 'quote':
-                      return <QuoteBlock key={block.id} block={block} />
-                    case 'divider':
-                      return <DividerBlock key={block.id} block={block} />
-                    case 'links':
-                      return <LinksBlock key={block.id} block={block} />
-                    case 'audio':
-                      return <AudioBlock key={block.id} block={block} />
-                    case 'embed':
-                      return <EmbedBlock key={block.id} block={block} />
-                    default:
-                      return null
-                  }
-                })
+              <BlockList sectionId={activeSection.id} blocks={activeSection.blocks} />
             )}
           </div>
 

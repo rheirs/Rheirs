@@ -19,7 +19,7 @@ export type CreateReportInput = z.infer<typeof CreateReportSchema>
 // Block validation (basic structure)
 const BlockSchema = z.object({
   id: uuidSchema,
-  type: z.enum(['text', 'image', 'gallery', 'carousel', 'quote', 'divider', 'links', 'audio']),
+  type: z.enum(['text', 'image', 'gallery', 'carousel', 'quote', 'divider', 'links', 'audio', 'guestbook']),
   content: z.record(z.any()), // Content is flexible per block type
   order: z.number().int().min(0),
 })

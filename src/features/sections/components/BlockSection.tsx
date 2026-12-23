@@ -13,6 +13,7 @@ import {
   AudioBlock,
 } from './blocks'
 import LockedBlock from './LockedBlock'
+import GuestbookBlock from './blocks/GuestbookBlock'
 import PagedReader, { ReaderImage } from './PagedReader'
 import ReadingToolbar from './ReadingToolbar'
 import { useIsWide, useReadingLayout } from '../hooks/useReadingLayout'
@@ -76,6 +77,7 @@ export default function BlockSection({ section }: Props) {
       {!block.locked && block.type === 'divider' && <DividerBlock block={block} />}
       {!block.locked && block.type === 'links' && <LinksBlock block={block} />}
       {!block.locked && block.type === 'audio' && <AudioBlock block={block} />}
+      {!block.locked && block.type === 'guestbook' && <GuestbookBlock block={block} sectionId={section.id} />}
     </div>
   )
 
