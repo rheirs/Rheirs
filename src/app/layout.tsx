@@ -1,3 +1,4 @@
+import UploadVerifyGate from '@/shared/components/UploadVerifyGate'
 import '@/styles/globals.css'
 import type { Metadata } from 'next'
 import { Caveat, Inter } from 'next/font/google'
@@ -118,6 +119,7 @@ export default function RootLayout({
             {children}
             <FloatingAudioPlayer />
             <UploadProgressBar />
+            <UploadVerifyGate />
           </ToastProvider>
         </AudioPlayerProvider>
       </body>

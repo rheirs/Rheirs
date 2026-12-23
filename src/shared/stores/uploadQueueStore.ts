@@ -28,6 +28,8 @@ export interface UploadTask {
   completedAt?: number
 }
 
+export const UPLOADS_PER_MINUTE = 60
+
 interface UploadQueueState {
   queue: UploadTask[]
   uploadsThisMinute: number[]   // Array of timestamps for rate limiting
@@ -35,6 +37,7 @@ interface UploadQueueState {
   
   addToQueue: (task: Omit<UploadTask, 'id' | 'status' | 'progress' | 'retryCount' | 'queuedAt' | 'queueIndex'>) => string
   updateTask: (id: string, updates: Partial<UploadTask>) => void
+  restoreTask: (task: UploadTask) => void
   removeTask: (id: string) => void
   clearCompleted: () => void
   clearAll: () => void
@@ -82,6 +85,10 @@ export const useUploadQueue = create<UploadQueueState>()(
         }))
         
         return id
+      },
+
+      restoreTask: (task) => {
+        set((state) => ({ queue: [...state.queue, task] }))
       },
 
       updateTask: (id, updates) => {
@@ -136,14 +143,14 @@ export const useUploadQueue = create<UploadQueueState>()(
           set({ uploadsThisMinute: recentUploads })
         }
         
-        return recentUploads.length < 12
+        return recentUploads.length < UPLOADS_PER_MINUTE
       },
 
       getUploadableCount: () => {
         const { uploadsThisMinute } = get()
         const oneMinuteAgo = Date.now() - 60000
         const recentUploads = uploadsThisMinute.filter((t) => t > oneMinuteAgo)
-        return Math.max(0, 12 - recentUploads.length)
+        return Math.max(0, UPLOADS_PER_MINUTE - recentUploads.length)
       },
 
       toggleMinimize: () => {

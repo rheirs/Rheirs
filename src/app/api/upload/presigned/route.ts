@@ -11,10 +11,10 @@
  * 4. Client calls /api/upload/confirm to register the upload
  */
 
+import { guardUpload } from '@/shared/lib/upload-guard'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { checkStorageQuota } from '@/shared/lib/storage-quota'
-import { checkRateLimit, getClientIP, RateLimits } from '@/shared/lib/rate-limit'
 import {
   generatePresignedUploadUrl,
   ALLOWED_IMAGE_TYPES,
@@ -44,13 +44,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const limit = checkRateLimit(`presigned:${getClientIP(request)}`, RateLimits.GALLERY_UPLOAD)
-  if (!limit.allowed) {
-    return NextResponse.json(
-      { error: 'Rate limit exceeded. Please try again shortly.' },
-      { status: 429, headers: limit.headers }
-    )
-  }
+  const blocked = await guardUpload(user.id)
+  if (blocked) return blocked
 
   let body: PresignedRequest
   try {
@@ -109,6 +104,7 @@ export async function POST(request: NextRequest) {
         folder: `users/${user.id}/${folder}`,
         fileName,
         contentType: normalizedType,
+        contentLength: size,
       },
       3600
     )

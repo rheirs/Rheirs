@@ -1,5 +1,6 @@
 'use client'
 
+import { uploadFetch } from '@/shared/lib/upload-fetch'
 import { useState, useRef, useEffect } from 'react'
 import { Upload, X, AlertCircle, Sparkles, EyeOff, Eye, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -83,7 +84,7 @@ export default function ProfileBackgroundEditor({ profile, onSaved }: Props) {
 
   /** fetch + JSON, throwing the API's own message on failure */
   const request = async (input: string, init?: RequestInit) => {
-    const res = await fetch(input, init)
+    const res = await uploadFetch(input, init)
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
       throw new Error(data.error || data.message || 'Request failed')

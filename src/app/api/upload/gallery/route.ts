@@ -1,3 +1,4 @@
+import { guardUpload } from '@/shared/lib/upload-guard'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { NextResponse } from 'next/server'
 import {
@@ -6,25 +7,9 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_SIZE,
 } from '@/shared/lib/storage'
-import { checkRateLimit, getClientIP, RateLimits } from '@/shared/lib/rate-limit'
 import { checkStorageQuota, incrementStorageUsage, formatBytes } from '@/shared/lib/storage-quota'
 
 export async function POST(request: Request) {
-  // Rate limiting — cheapest check first
-  // Gallery uploads need higher limit for batch collection uploads (12-20 images)
-  const ip = getClientIP(request)
-  const rateLimitResult = checkRateLimit(ip, RateLimits.GALLERY_UPLOAD)
-
-  if (!rateLimitResult.allowed) {
-    return NextResponse.json(
-      { error: 'Too many upload requests. Please try again later.' },
-      {
-        status: 429,
-        headers: rateLimitResult.headers,
-      }
-    )
-  }
-
   if (!STORAGE_CONFIGURED) {
     return NextResponse.json(
       { error: 'Image upload is not configured. Contact support.' },
@@ -38,6 +23,9 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const blocked = await guardUpload(user.id)
+  if (blocked) return blocked
 
   let formData: FormData
   try {
@@ -124,7 +112,7 @@ export async function POST(request: Request) {
       isFirstImage, // Tell client if this needs OG thumbnail
     }
 
-    return NextResponse.json(response, { headers: rateLimitResult.headers })
+    return NextResponse.json(response)
   } catch (err) {
     console.error('[gallery/route] Upload failed:', err instanceof Error ? err.message : 'unknown')
     return NextResponse.json(

@@ -1,6 +1,6 @@
 'use client'
 
-import { useUploadQueue } from '@/shared/stores/uploadQueueStore'
+import { useUploadQueue, UPLOADS_PER_MINUTE } from '@/shared/stores/uploadQueueStore'
 import { X, ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Clock, Upload, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -75,7 +75,7 @@ export default function UploadProgressBar() {
               
               <span className="text-xs text-gray-400 flex items-center gap-1">
                 <Clock className="w-3 h-3" />
-                {recentUploadsCount}/12 this min
+                {recentUploadsCount}/{UPLOADS_PER_MINUTE} this min
                 {uploadableCount > 0 && (
                   <span className="text-green-400">
                     ({uploadableCount} available)

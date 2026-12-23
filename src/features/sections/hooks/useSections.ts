@@ -1,5 +1,8 @@
 'use client'
 
+import { getSectionImages } from '@/shared/lib/block-media'
+import { forgetSavedUploads } from '@/shared/lib/upload-persist'
+import { uploadFetch } from '@/shared/lib/upload-fetch'
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { getSupabaseBrowserClient } from '@/shared/lib/supabase-browser'
 import { Section, Block } from '@/shared/lib/types'
@@ -172,6 +175,7 @@ export function useSections(profileId: string | undefined) {
 
     if (!error && data) {
       console.log('[useSections] Auto-save successful:', id)
+      void forgetSavedUploads(getSectionImages(edits.blocks))
       
       const savedData = data as unknown as Section
 
@@ -277,6 +281,7 @@ export function useSections(profileId: string | undefined) {
         if (options?.showToast) {
           addToast('success', 'Page saved successfully!')
         }
+        void forgetSavedUploads(getSectionImages(edits.blocks))
         const savedData = data as unknown as Section
         // With locked blocks the database returns placeholders; keep the editor's real content
         const savedBlocks = hasLockedBlocks(edits.blocks) ? markLocksSaved(edits.blocks) : savedData.blocks || []
@@ -512,7 +517,7 @@ export function useSections(profileId: string | undefined) {
         formData.append('file', compressedFile)
         formData.append('sectionId', sectionId)
 
-        const response = await fetch('/api/upload/gallery', {
+        const response = await uploadFetch('/api/upload/gallery', {
           method: 'POST',
           body: formData,
           credentials: 'include',

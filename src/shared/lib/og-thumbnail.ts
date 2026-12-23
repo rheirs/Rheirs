@@ -5,6 +5,7 @@
  * since Next.js ImageResponse doesn't support WebP
  */
 
+import { uploadFetch } from './upload-fetch'
 import { compressImage, COMPRESSION_PRESETS } from './image-compress'
 
 /**
@@ -32,7 +33,7 @@ export async function generateAndUploadOGThumbnail(
     formData.append('file', jpegThumbnail)
     formData.append('sectionId', sectionId)
 
-    const response = await fetch('/api/upload/og-thumbnail', {
+    const response = await uploadFetch('/api/upload/og-thumbnail', {
       method: 'POST',
       body: formData,
     })
@@ -105,7 +106,7 @@ export async function generateAndUploadOGBanner(
     formData.append('file', jpegBanner)
     formData.append('profileId', profileId)
 
-    const response = await fetch('/api/upload/og-banner', {
+    const response = await uploadFetch('/api/upload/og-banner', {
       method: 'POST',
       body: formData,
     })

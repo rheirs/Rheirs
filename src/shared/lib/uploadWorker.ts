@@ -4,7 +4,7 @@
  * Features:
  * - Per-file validation before queuing
  * - Automatic compression with Instagram-style resize-first strategy
- * - Rate limiting: 12 uploads per minute, 3-4 concurrent max
+ * - Rate limiting: 60 uploads per minute, 3-4 concurrent max
  * - Auto-retry on failure with exponential backoff
  * - Progress tracking per file
  */
@@ -19,7 +19,6 @@ import {
 import { uploadImageToR2 } from '@/shared/lib/r2-upload-client'
 
 // Rate limiting constants
-const UPLOADS_PER_MINUTE = 12
 const MAX_CONCURRENT = 3
 const MAX_RETRIES = 3
 const RETRY_DELAY_BASE = 2000 // 2 seconds, doubles each retry

@@ -1,3 +1,4 @@
+import { grantUploadPass } from '@/shared/lib/upload-guard'
 import { NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { checkRateLimit, getClientIP, RateLimits } from '@/shared/lib/rate-limit'
@@ -31,5 +32,6 @@ export async function POST(request: Request) {
   if (!result?.success) {
     return NextResponse.json({ error: 'Verification failed. Close this and try again.' }, { status: 403 })
   }
+  grantUploadPass(user.id)
   return NextResponse.json({ ok: true })
 }

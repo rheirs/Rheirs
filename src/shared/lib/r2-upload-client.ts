@@ -10,6 +10,8 @@
  * 3. Confirm upload with /api/upload/confirm
  */
 
+import { uploadFetch } from './upload-fetch'
+
 export interface UploadProgress {
   loaded: number
   total: number
@@ -65,7 +67,7 @@ async function uploadToR2(
   }
 
   try {
-    const presignedResponse = await fetch('/api/upload/presigned', {
+    const presignedResponse = await uploadFetch('/api/upload/presigned', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

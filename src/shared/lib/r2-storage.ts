@@ -76,6 +76,8 @@ export interface UploadOptions {
   fileName?: string
   contentType: string
   cacheControl?: string
+  /** Signed into presigned URLs: R2 rejects any other body size */
+  contentLength?: number
 }
 
 export interface DeleteResult {
@@ -210,6 +212,7 @@ export async function generatePresignedUploadUrl(
     Bucket: BUCKET_NAME,
     Key: key,
     ContentType: options.contentType,
+    ContentLength: options.contentLength,
     CacheControl: options.cacheControl || 'public, max-age=31536000, immutable',
   })
 

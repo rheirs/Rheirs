@@ -12,7 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
-import { checkStorageQuota, incrementStorageUsage } from '@/shared/lib/storage-quota'
+import { recordUpload } from '@/shared/lib/storage-quota'
 import {
   ALLOWED_AUDIO_TYPES,
   ALLOWED_IMAGE_TYPES,
@@ -89,27 +89,14 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const quotaCheck = await checkStorageQuota(user.id, info.size)
-  if (!quotaCheck.allowed) {
-    await deleteFromR2(key)
-    return NextResponse.json(
-      { error: quotaCheck.error || 'Storage quota exceeded' },
-      { status: 413 }
-    )
-  }
-
   try {
-    await incrementStorageUsage(user.id, info.size)
-
-    return NextResponse.json({
-      success: true,
-      message: 'Upload confirmed',
-    })
+    if (!(await recordUpload(user.id, key, info.size))) {
+      await deleteFromR2(key)
+      return NextResponse.json({ error: 'Storage quota exceeded' }, { status: 413 })
+    }
+    return NextResponse.json({ success: true, message: 'Upload confirmed' })
   } catch (error) {
-    console.error('[confirm/route] Failed to increment storage:', error)
-    return NextResponse.json(
-      { error: 'Failed to update storage quota' },
-      { status: 500 }
-    )
+    console.error('[confirm/route] Failed to record upload:', error)
+    return NextResponse.json({ error: 'Failed to update storage quota' }, { status: 500 })
   }
 }

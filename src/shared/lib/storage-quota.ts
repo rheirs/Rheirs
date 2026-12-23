@@ -7,7 +7,7 @@
  * Future: Premium tier with higher limits (2GB, 10GB, etc.)
  */
 
-import { getSupabaseServerClient } from './supabase-server'
+import { getSupabaseServerClient, getSupabaseAdminClient } from './supabase-server'
 
 export const STORAGE_LIMITS = {
   FREE_TIER: 500 * 1024 * 1024,      // 500 MB (524,288,000 bytes)
@@ -102,74 +102,27 @@ export async function checkStorageQuota(
   }
 }
 
-/**
- * Increments user storage usage (call after successful upload)
- */
-export async function incrementStorageUsage(
-  userId: string,
-  bytes: number
-): Promise<void> {
-  const supabase = await getSupabaseServerClient()
-  
-  // Get current storage and increment it
-  const { data: profile, error: fetchError } = await supabase
-    .from('profiles')
-    .select('storage_used_bytes')
-    .eq('user_id', userId)
-    .single()
-  
-  if (fetchError) {
-    console.error('[storage-quota] Failed to fetch current storage:', fetchError)
-    return
-  }
-  
-  const currentUsage = profile?.storage_used_bytes || 0
-  const newUsage = currentUsage + bytes
-  
-  const { error: updateError } = await supabase
-    .from('profiles')
-    .update({ storage_used_bytes: newUsage })
-    .eq('user_id', userId)
-  
-  if (updateError) {
-    console.error('[storage-quota] Failed to increment storage:', updateError)
-    // Don't throw - this shouldn't fail the upload
-    // We can recalculate later if needed
-  }
+/** Atomic, and service-role only: users cannot write these columns themselves. */
+async function adjustStorageUsage(userId: string, delta: number): Promise<void> {
+  const admin = getSupabaseAdminClient()
+  const { error } = admin
+    ? await admin.rpc('adjust_storage_usage', { p_user: userId, p_delta: delta })
+    : { error: new Error('SUPABASE_SERVICE_ROLE_KEY is not set') }
+  // Don't throw - this shouldn't fail an upload or delete that already happened
+  if (error) console.error('[storage-quota] Failed to adjust storage:', error.message)
 }
 
-/**
- * Decrements user storage usage (call after successful deletion)
- */
-export async function decrementStorageUsage(
-  userId: string,
-  bytes: number
-): Promise<void> {
-  const supabase = await getSupabaseServerClient()
-  
-  // Get current storage and decrement it
-  const { data: profile, error: fetchError } = await supabase
-    .from('profiles')
-    .select('storage_used_bytes')
-    .eq('user_id', userId)
-    .single()
-  
-  if (fetchError) {
-    console.error('[storage-quota] Failed to fetch current storage:', fetchError)
-    return
-  }
-  
-  const currentUsage = profile?.storage_used_bytes || 0
-  const newUsage = Math.max(0, currentUsage - bytes)
-  
-  const { error: updateError } = await supabase
-    .from('profiles')
-    .update({ storage_used_bytes: newUsage })
-    .eq('user_id', userId)
-  
-  if (updateError) {
-    console.error('[storage-quota] Failed to decrement storage:', updateError)
-  }
+export const incrementStorageUsage = (userId: string, bytes: number) => adjustStorageUsage(userId, bytes)
+export const decrementStorageUsage = (userId: string, bytes: number) => adjustStorageUsage(userId, -bytes)
+
+/** Counts one stored object, once. Returns false if it doesn't fit in the quota. */
+export async function recordUpload(userId: string, key: string, bytes: number): Promise<boolean> {
+  const admin = getSupabaseAdminClient()
+  if (!admin) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set')
+  const { limit } = await getUserStorageQuota(userId)
+  const { data, error } = await admin.rpc('record_upload', { p_user: userId, p_key: key, p_bytes: bytes, p_limit: limit })
+  if (error) throw new Error(error.message)
+  return data === true
 }
 
 /**

@@ -1,5 +1,6 @@
 'use client'
 
+import { restoreUploads } from '@/shared/lib/upload-persist'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { ChevronDown, ChevronUp, Trash2, Plus, AlertCircle, Globe, Link2, Check, Image as ImagesIcon, FolderOpen, ShieldAlert, Code, Sparkles, Lock } from 'lucide-react'
 import { Section, Block } from '@/shared/lib/types'
@@ -551,6 +552,12 @@ function BlockEditor({
   })
 
   const uploadStats = getUploadStats()
+
+  // Pick up uploads that a reload or closed tab interrupted
+  useEffect(() => {
+    if (block.type !== 'gallery') return
+    void restoreUploads(sectionId, block.id, (imagesRef.current as { url: string }[]).map((i) => i.url))
+  }, [sectionId, block.id, block.type])
 
   const handleImageUpload = async (file: File) => {
     // Validate file BEFORE attempting upload

@@ -95,7 +95,7 @@ export function ZipUploadDialog({
             <p className="text-yellow-400">You have {mb(remaining)} of storage left. Some images may not fit.</p>
           )}
           {plan.hasFolders && <p>Folders will be merged into this one gallery, in folder order.</p>}
-          <p className="text-gray-500">This page’s 18+ setting and this block’s lock apply to every image. Keep this page open until uploading finishes.</p>
+          <p className="text-gray-500">This page’s 18+ setting and this block’s lock apply to every image. If the page reloads, reopen this section to resume.</p>
           <TurnstileWidget onVerify={setToken} />
           <button type="button" className={primary} onClick={confirm} disabled={busy || !plan.names.length || (TURNSTILE_ENABLED && !token)}>
             {busy ? 'Unpacking…' : `Upload ${plan.names.length} images`}

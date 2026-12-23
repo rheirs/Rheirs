@@ -1,3 +1,4 @@
+import { guardUpload } from '@/shared/lib/upload-guard'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { NextResponse } from 'next/server'
 import {
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
+
+  const blocked = await guardUpload(user.id)
+  if (blocked) return blocked
 
   let formData: FormData
   try {

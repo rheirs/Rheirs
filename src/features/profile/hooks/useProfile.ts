@@ -1,5 +1,6 @@
 'use client'
 
+import { uploadFetch } from '@/shared/lib/upload-fetch'
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { getSupabaseBrowserClient } from '@/shared/lib/supabase-browser'
@@ -181,7 +182,7 @@ export function useProfile() {
         const formData = new FormData()
         formData.append('file', compressedFile)
 
-        const response = await fetch('/api/upload/avatar', {
+        const response = await uploadFetch('/api/upload/avatar', {
           method: 'POST',
           body: formData,
           credentials: 'include',
@@ -246,7 +247,7 @@ export function useProfile() {
         const formData = new FormData()
         formData.append('file', compressedFile)
 
-        const response = await fetch('/api/upload/banner', {
+        const response = await uploadFetch('/api/upload/banner', {
           method: 'POST',
           body: formData,
           credentials: 'include',
