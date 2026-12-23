@@ -20,32 +20,39 @@ export default async function BookmarksPage() {
     redirect('/login')
   }
 
-  // Fetch initial bookmarks with proper error handling
-  // Note: sections.profile_id references profiles.id (not profiles.user_id)
-  const { data: bookmarks, error } = await supabase
-    .from('bookmarks')
-    .select(`
-      id,
-      created_at,
-      section_id,
-      sections!inner(
+  // Fetch bookmarks. Note: sections.profile_id references profiles.id (not profiles.user_id).
+  // withUpdates adds the columns from migration 059; without it the page still works.
+  const load = (withUpdates: boolean) =>
+    supabase
+      .from('bookmarks')
+      .select(`
         id,
-        title,
-        blocks,
-        is_nsfw,
         created_at,
-        updated_at,
-        profile_id,
-        profiles:profile_id(
-          username,
-          display_name,
-          avatar_url
+        section_id,
+        ${withUpdates ? 'last_seen_at, muted,' : ''}
+        sections!inner(
+          id,
+          title,
+          blocks,
+          is_nsfw,
+          created_at,
+          updated_at,
+          ${withUpdates ? 'items_added_at, visible,' : ''}
+          profile_id,
+          profiles:profile_id(
+            username,
+            display_name,
+            avatar_url
+          )
         )
-      )
-    `)
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
-    .limit(20)
+      `)
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      // Higher than the old 20 so the navbar count and the markers agree
+      .limit(200)
+
+  let { data: bookmarks, error } = await load(true)
+  if (error) ({ data: bookmarks, error } = await load(false))
 
   if (error) {
     console.error('Error fetching bookmarks:', error)

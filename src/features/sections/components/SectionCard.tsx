@@ -10,6 +10,8 @@ import NSFWBadge from '@/shared/components/NSFWBadge'
 interface Props {
   section: PublishedSection
   compact?: boolean
+  /** Hide the 7-day New/Updated badges (they follow updated_at, which any edit changes). */
+  hideRecencyBadges?: boolean
 }
 
 // Helper to check if section is new or recently updated (within 7 days)
@@ -31,9 +33,11 @@ function isRecentlyUpdated(publishedAt: string, updatedAt?: string): { isNew: bo
   return { isNew, isUpdated: false }
 }
 
-export default function SectionCard({ section, compact = false }: Props) {
+export default function SectionCard({ section, compact = false, hideRecencyBadges = false }: Props) {
   const previewImage = getPreviewImage(section.blocks)
-  const { isNew, isUpdated } = isRecentlyUpdated(section.published_at, (section as any).updated_at)
+  const recency = isRecentlyUpdated(section.published_at, (section as any).updated_at)
+  const isNew = !hideRecencyBadges && recency.isNew
+  const isUpdated = !hideRecencyBadges && recency.isUpdated
 
   // Generate section link - prefer username/slug format over /s/id
   const sectionLink = `/${section.creator.username}/${slugify(section.title)}`

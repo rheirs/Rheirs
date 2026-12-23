@@ -1,14 +1,20 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Heart, Trash2 } from 'lucide-react'
+import { useState, useMemo, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { Heart, Trash2, Bell, BellOff } from 'lucide-react'
 import SectionCard from '@/features/sections/components/SectionCard'
 import { PublishedSection } from '@/shared/lib/types'
+import { BOOKMARKS_CHANGED, hasNewItems } from '@/features/bookmarks/updates'
+import { getSupabaseClient } from '@/shared/lib/supabase'
+import { useToast } from '@/shared/components/Toast'
 
 interface Bookmark {
   id: string
   created_at: string
   section_id: string
+  last_seen_at?: string
+  muted?: boolean
   sections: any // Using any to handle Supabase join complexity
 }
 
@@ -19,6 +25,32 @@ interface Props {
 export default function BookmarksPageClient({ initialBookmarks }: Props) {
   const [bookmarks, setBookmarks] = useState(initialBookmarks)
   const [isLoading, setIsLoading] = useState(false)
+  const router = useRouter()
+  const { addToast } = useToast()
+
+  // Coming back from a page can show a cached copy of this list, so ask for a fresh one
+  useEffect(() => {
+    router.refresh()
+  }, [router])
+  useEffect(() => {
+    setBookmarks(initialBookmarks)
+  }, [initialBookmarks])
+
+  const toggleMute = async (sectionId: string, muted: boolean) => {
+    const apply = (value: boolean) =>
+      setBookmarks((prev) => prev.map((b) => (b.section_id === sectionId ? { ...b, muted: value } : b)))
+    apply(muted)
+    const { error } = await (getSupabaseClient() as any).rpc('set_bookmark_muted', {
+      p_section_id: sectionId,
+      p_muted: muted,
+    })
+    if (error) {
+      apply(!muted)
+      addToast('error', 'Failed to update notifications for this bookmark')
+    } else {
+      window.dispatchEvent(new Event(BOOKMARKS_CHANGED))
+    }
+  }
 
   // Transform bookmarks data to match PublishedSection interface
   const transformedSections = useMemo(() => {
@@ -46,8 +78,13 @@ export default function BookmarksPageClient({ initialBookmarks }: Props) {
           },
           _bookmarkId: bookmark.id,
           _sectionId: bookmark.section_id,
+          _hasNew: hasNewItems(bookmark, section),
+          // undefined until migration 059 is applied, which hides the mute button
+          _muted: bookmark.muted,
         }
       })
+      // Updated pages first; otherwise keep newest-bookmarked order
+      .sort((a, b) => Number(b._hasNew) - Number(a._hasNew))
   }, [bookmarks])
 
   const removeBookmark = async (sectionId: string) => {
@@ -60,7 +97,8 @@ export default function BookmarksPageClient({ initialBookmarks }: Props) {
       })
 
       if (response.ok) {
-        setBookmarks(bookmarks.filter(b => b.section_id !== sectionId))
+        setBookmarks((prev) => prev.filter(b => b.section_id !== sectionId))
+        window.dispatchEvent(new Event(BOOKMARKS_CHANGED))
       }
     } catch (error) {
       console.error('Failed to remove bookmark:', error)
@@ -86,7 +124,31 @@ export default function BookmarksPageClient({ initialBookmarks }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {transformedSections.map((section: any) => (
               <div key={section._bookmarkId} className="relative group">
-                <SectionCard section={section as PublishedSection} />
+                <div className={section._hasNew ? 'rounded-lg ring-2 ring-blue-500' : ''}>
+                  <SectionCard section={section as PublishedSection} hideRecencyBadges />
+                </div>
+
+                <div className="mt-2 flex min-h-[1.75rem] items-center justify-between gap-2">
+                  {section._hasNew ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400">
+                      <span className="h-2 w-2 rounded-full bg-blue-500" />
+                      New items
+                    </span>
+                  ) : (
+                    <span />
+                  )}
+                  {section._muted !== undefined && (
+                    <button
+                      type="button"
+                      onClick={() => toggleMute(section._sectionId, !section._muted)}
+                      aria-pressed={section._muted}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-gray-500 hover:text-white"
+                    >
+                      {section._muted ? <BellOff size={14} /> : <Bell size={14} />}
+                      {section._muted ? 'Muted' : 'Mute'}
+                    </button>
+                  )}
+                </div>
                 
                 <button
                   onClick={() => removeBookmark(section._sectionId)}

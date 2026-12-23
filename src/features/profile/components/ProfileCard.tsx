@@ -25,6 +25,7 @@ import {
 import ProfileMenu from './ProfileMenu'
 import SectionCounts from '@/features/sections/components/SectionCounts'
 import { useIsProfileOwner } from '../hooks/useIsProfileOwner'
+import MarkBookmarkSeen from '@/features/bookmarks/MarkBookmarkSeen'
 
 // Bookmarks display component for profile page
 function ProfileBookmarksTab({ bookmarks }: { bookmarks: any[] }) {
@@ -446,7 +447,13 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
                     username={profile.username}
                   />
                 ) : (
-                  <BlockSection section={activeTab.section} />
+                  <>
+                    <BlockSection section={activeTab.section} />
+                    <MarkBookmarkSeen
+                      sectionId={activeTab.section.id}
+                      itemsAddedAt={activeTab.section.items_added_at}
+                    />
+                  </>
                 )}
               </div>
             )}

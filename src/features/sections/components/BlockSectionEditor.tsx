@@ -7,6 +7,7 @@ import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import GuestbookEditor from './GuestbookEditor'
+import MinorUpdateToggle from './MinorUpdateToggle'
 import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
 import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
 import EmbedCodeDialog from '@/shared/components/EmbedCodeDialog'
@@ -325,6 +326,8 @@ export default function BlockSectionEditor({
                   <span className="text-xs text-gray-500">(18+ content)</span>
                 </label>
               </div>
+
+              <MinorUpdateToggle sectionId={section.id} />
             </div>
           </div>
 

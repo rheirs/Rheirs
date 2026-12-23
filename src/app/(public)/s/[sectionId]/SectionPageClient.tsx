@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useNSFWPreferences } from '@/shared/lib/nsfw-preferences'
 import { ShieldAlert, Eye, EyeOff } from 'lucide-react'
 import ViewTracker from '@/features/sections/components/ViewTracker'
+import MarkBookmarkSeen from '@/features/bookmarks/MarkBookmarkSeen'
 import ReportButton from '@/features/sections/components/ReportButton'
 import ShareButton from '@/features/sections/components/ShareButton'
 import BookmarkButton from '@/shared/components/BookmarkButton'
@@ -262,6 +263,8 @@ export default function SectionPageClient({
 
 
         <ViewTracker sectionId={section.id} />
+        {/* Not while the adult gate is hiding the items */}
+        {showContent && <MarkBookmarkSeen sectionId={section.id} itemsAddedAt={section.items_added_at} />}
       </div>
     </div>
   )

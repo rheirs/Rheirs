@@ -49,6 +49,8 @@ export interface Profile {
 }
 
 export interface Section {
+  /** Set by the database when the item count grows (migration 059). */
+  items_added_at?: string | null
   id: string
   profile_id: string
   title: string

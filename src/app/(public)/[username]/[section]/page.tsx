@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { resolveRenamedUsername } from '@/shared/lib/username-redirect'
 import type { Metadata } from 'next'
 import ViewTracker from '@/features/sections/components/ViewTracker'
+import MarkBookmarkSeen from '@/features/bookmarks/MarkBookmarkSeen'
 import BlockList from '@/features/sections/components/BlockList'
 import ReportButton from '@/features/sections/components/ReportButton'
 import ShareButton from '@/features/sections/components/ShareButton'
@@ -221,6 +222,7 @@ export default async function SectionPage({ params }: PageProps) {
         </div>
 
         <ViewTracker sectionId={activeSection.id} />
+        <MarkBookmarkSeen sectionId={activeSection.id} itemsAddedAt={activeSection.items_added_at} />
       </div>
     </>
   )

@@ -104,7 +104,7 @@ export const getPublicProfile = cache(async function getProfile(username: string
         const profileIds = [...new Set(sectionsData.map(s => s.profile_id))]
         const { data: profilesData } = await supabase
           .from('profiles')
-          .select('id, username, display_name, avatar_url')
+          .select('id, username, display_name, avatar_url, is_nsfw')
           .in('id', profileIds)
         
         const profileMap = new Map(profilesData?.map(p => [p.id, p]) || [])
@@ -113,7 +113,8 @@ export const getPublicProfile = cache(async function getProfile(username: string
         // Step 4: Combine everything
         bookmarks = bookmarkData.map((bookmark: any) => {
           const section = sectionMap.get(bookmark.section_id)
-          if (!section) return null
+          // Adult pages are not listed on a public profile's bookmarks tab
+          if (!section || section.is_nsfw || profileMap.get(section.profile_id)?.is_nsfw) return null
           
           const profileData = profileMap.get(section.profile_id)
           

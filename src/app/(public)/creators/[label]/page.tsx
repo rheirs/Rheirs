@@ -4,7 +4,6 @@ import type { Metadata } from 'next'
 import { getSupabaseClient } from '@/shared/lib/supabase'
 import { fetchListedProfiles } from '@/shared/lib/listed-profiles'
 import { LABEL_FILTER_THRESHOLD, normalizeLabel } from '@/shared/lib/profile-labels'
-import { visibleSections } from '@/shared/lib/profile-listing'
 import CreatorCard from '@/features/profile/components/CreatorCard'
 
 export const revalidate = 300
@@ -22,11 +21,9 @@ async function getLabelProfiles(rawLabel: string) {
   }
   const label = normalizeLabel(decoded)
 
-  // Crawlable label pages exist only for labels above the threshold, and never
-  // include NSFW profiles.
-  const listed = (await fetchListedProfiles(getSupabaseClient())).filter(
-    (profile) => !profile.is_nsfw
-  )
+  // Crawlable label pages exist only for labels above the threshold. The fetch
+  // already leaves adult content out.
+  const listed = await fetchListedProfiles(getSupabaseClient())
   const matching = listed.filter((profile) => profile.labels.includes(label))
   if (matching.length < LABEL_FILTER_THRESHOLD) return null
 
@@ -72,7 +69,7 @@ export default async function LabelPage({ params }: PageProps) {
             <CreatorCard
               key={profile.username}
               creator={profile}
-              sections={visibleSections(profile, false)}
+              sections={profile.sections}
             />
           ))}
         </div>

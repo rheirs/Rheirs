@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   ListedProfile,
+  ListedSection,
   meetsListingExtras,
   meetsListingRule,
   toListedSection,
@@ -13,11 +14,13 @@ import {
  * Only lean section summaries are returned (no block JSON), so the page payload
  * stays small.
  *
- * NSFW profiles and NSFW sections are still returned; the client hides them unless
- * the visitor has opted in.
+ * Adult profiles and sections are filtered out here, on the server, so they are
+ * never sent to the browser. Pass { adult: true } to get only adult content, and
+ * only after checking the viewer's account (features/adult/settings-server).
  */
 export async function fetchListedProfiles(
-  supabase: SupabaseClient<any, any, any>
+  supabase: SupabaseClient<any, any, any>,
+  { adult = false }: { adult?: boolean } = {}
 ): Promise<ListedProfile[]> {
   // Newer columns come from migrations 052 (labels) and 053 (listing_status,
   // email_confirmed). Until they are applied, fall back to the older shape so the
@@ -84,8 +87,12 @@ export async function fetchListedProfiles(
       continue
     }
 
-    const sections = (profile.sections || [])
+    if (!adult && profile.is_nsfw) continue
+
+    // Every section of an adult profile counts as adult
+    const sections: ListedSection[] = (profile.sections || [])
       .map(toListedSection)
+      .filter((section: ListedSection) => (profile.is_nsfw ? adult : section.isNsfw === adult))
       .sort((a: any, b: any) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
 
     if (!meetsListingRule(sections)) continue

@@ -11,6 +11,7 @@ import EmailSection from '@/features/account/components/EmailSection'
 import UsernameSection from '@/features/account/components/UsernameSection'
 import PasswordSection from '@/features/account/components/PasswordSection'
 import CountsSection from '@/features/account/components/CountsSection'
+import AdultContentSection from '@/features/account/components/AdultContentSection'
 import DeleteAccountSection from '@/features/account/components/DeleteAccountSection'
 
 export default function AccountSettingsPage() {
@@ -70,6 +71,8 @@ export default function AccountSettingsPage() {
           showBookmarkCountOwner={profile.show_bookmark_count_owner !== false}
           onChanged={(changes) => setProfile({ ...profile, ...changes })}
         />
+
+        <AdultContentSection />
 
         <PasswordSection />
 

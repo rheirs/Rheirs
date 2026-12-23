@@ -4,11 +4,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useEffect, useState, useRef } from 'react'
 import { getSupabaseBrowserClient } from '@/shared/lib/supabase-browser'
-import { LogOut, Menu, X, User, Settings, FileText, ChevronDown, EyeOff, Eye, Heart } from 'lucide-react'
+import { LogOut, Menu, X, User, Settings, FileText, ChevronDown, EyeOff, Heart } from 'lucide-react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useToast } from './Toast'
-import { useNSFWPreferences } from '@/shared/lib/nsfw-preferences'
-import AgeVerificationModal from './AgeVerificationModal'
+import UpdatedBadge, { useUpdatedBookmarkCount } from '@/features/bookmarks/UpdatedBadge'
 
 export default function Navbar() {
   const [user, setUser] = useState<any>(null)
@@ -21,29 +20,7 @@ export default function Navbar() {
   const router = useRouter()
   const pathname = usePathname()
   const { addToast } = useToast()
-  // isEnabled = switched on AND age confirmed. Listing pages use the same rule, so the
-  // label here always matches what the visitor actually sees.
-  const { isEnabled: nsfwEnabled, ageVerified, enable, disable, verifyAge } = useNSFWPreferences()
-  const [showAgeGate, setShowAgeGate] = useState(false)
-
-  const toggleNSFW = () => {
-    if (nsfwEnabled) {
-      disable()
-      addToast('success', 'NSFW content hidden', 2000)
-    } else if (ageVerified) {
-      enable()
-      addToast('success', 'NSFW content visible', 2000)
-    } else {
-      setShowAgeGate(true)
-    }
-  }
-
-  const handleAgeConfirm = () => {
-    verifyAge()
-    enable()
-    setShowAgeGate(false)
-    addToast('success', 'NSFW content visible', 2000)
-  }
+  const updatedCount = useUpdatedBookmarkCount(user?.id)
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient()
@@ -159,6 +136,7 @@ export default function Navbar() {
                 className="text-gray-300 hover:text-white font-medium transition text-sm duration-200"
               >
                 Bookmarks
+                <UpdatedBadge count={updatedCount} />
               </Link>
               {isAdmin && (
                 <>
@@ -211,13 +189,14 @@ export default function Navbar() {
                     </Link>
                     <div className="border-t border-gray-700"></div>
                     
-                    <button
-                      onClick={toggleNSFW}
+                    <Link
+                      href="/dashboard/settings#adult-content"
                       className="w-full flex items-center gap-2 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition text-sm"
+                      onClick={() => setDesktopMenuOpen(false)}
                     >
-                      {nsfwEnabled ? <Eye size={16} /> : <EyeOff size={16} />}
-                      <span>NSFW: {nsfwEnabled ? 'On' : 'Off'}</span>
-                    </button>
+                      <EyeOff size={16} />
+                      Adult content
+                    </Link>
                     
                     <div className="border-t border-gray-700"></div>
                     <button
@@ -251,10 +230,13 @@ export default function Navbar() {
 
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden text-gray-300 hover:text-white transition"
+          className="md:hidden relative text-gray-300 hover:text-white transition"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          {!mobileMenuOpen && updatedCount > 0 && (
+            <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-blue-600" />
+          )}
         </button>
       </div>
 
@@ -286,6 +268,7 @@ export default function Navbar() {
                 >
                   <Heart size={16} />
                   Bookmarks
+                  <UpdatedBadge count={updatedCount} />
                 </Link>
                 {isAdmin && (
                   <>
@@ -327,13 +310,14 @@ export default function Navbar() {
                 </Link>
                 <div className="border-t border-gray-700 my-2"></div>
                 
-                <button
-                  onClick={toggleNSFW}
-                  className="w-full flex items-center gap-2 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition text-sm"
-                >
-                  {nsfwEnabled ? <Eye size={16} /> : <EyeOff size={16} />}
-                  <span>NSFW: {nsfwEnabled ? 'On' : 'Off'}</span>
-                </button>
+                <Link
+                      href="/dashboard/settings#adult-content"
+                      className="w-full flex items-center gap-2 px-4 py-3 text-gray-300 hover:bg-gray-800 hover:text-white transition text-sm"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <EyeOff size={16} />
+                      Adult content
+                    </Link>
                 
                 <div className="border-t border-gray-700"></div>
                 <button
@@ -366,11 +350,6 @@ export default function Navbar() {
         </div>
       )}
     </nav>
-    <AgeVerificationModal
-      isOpen={showAgeGate}
-      onConfirm={handleAgeConfirm}
-      onCancel={() => setShowAgeGate(false)}
-    />
     </>
   )
 }

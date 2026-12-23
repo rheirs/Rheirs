@@ -1,14 +1,16 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useMemo } from 'react'
+import Link from 'next/link'
 import { Users, Search, Shuffle } from 'lucide-react'
 import CreatorCard from '@/features/profile/components/CreatorCard'
-import { useNSFWPreferences } from '@/shared/lib/nsfw-preferences'
 import { labelsAboveThreshold } from '@/shared/lib/profile-labels'
-import { ListedProfile, meetsListingRule, visibleSections } from '@/shared/lib/profile-listing'
+import { ListedProfile } from '@/shared/lib/profile-listing'
 
 interface Props {
+  /** Already filtered on the server: non-adult content, or adult content for the adult view. */
   creators: ListedProfile[]
+  adult?: boolean
 }
 
 type Order = 'newest' | 'active' | 'shuffle'
@@ -28,39 +30,22 @@ function shuffled<T>(items: T[]): T[] {
   return copy
 }
 
-export default function CreatorsPageClient({ creators }: Props) {
-  const { isEnabled: nsfwEnabled } = useNSFWPreferences()
-  const [mounted, setMounted] = useState(false)
+export default function CreatorsPageClient({ creators, adult = false }: Props) {
   const [query, setQuery] = useState('')
   const [order, setOrder] = useState<Order>('newest')
   const [shuffleSeed, setShuffleSeed] = useState(0)
   const [activeLabel, setActiveLabel] = useState<string | null>(null)
 
-  // Prevent hydration mismatch
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const showNsfw = mounted && nsfwEnabled
-
-  // Apply the visitor's NSFW preference, then re-check the listing rule so a
-  // profile whose only 3+ item section is NSFW does not show up for SFW visitors.
-  const eligible = useMemo(() => {
-    return creators
-      .filter((creator) => showNsfw || !creator.is_nsfw)
-      .filter((creator) => meetsListingRule(visibleSections(creator, showNsfw)))
-  }, [creators, showNsfw])
-
   // Labels become filter chips only once several listed profiles use them.
   const filterLabels = useMemo(
-    () => labelsAboveThreshold(eligible.map((creator) => creator.labels)),
-    [eligible]
+    () => labelsAboveThreshold(creators.map((creator) => creator.labels)),
+    [creators]
   )
 
   const results = useMemo(() => {
     const needle = query.trim().replace(/^@/, '').toLowerCase()
 
-    let list = eligible.filter((creator) => {
+    let list = creators.filter((creator) => {
       if (activeLabel && !creator.labels.includes(activeLabel)) return false
       if (!needle) return true
       return (
@@ -77,14 +62,8 @@ export default function CreatorsPageClient({ creators }: Props) {
       // shuffleSeed only exists to re-run the shuffle when the button is pressed
       list = shuffleSeed >= 0 ? shuffled(list) : list
     }
-
-    // Visitors who turned NSFW on see adult profiles first. This is a stable split,
-    // so the chosen order (newest, recently active or shuffle) holds inside each group.
-    if (showNsfw) {
-      list = [...list.filter((creator) => creator.is_nsfw), ...list.filter((creator) => !creator.is_nsfw)]
-    }
     return list
-  }, [eligible, query, activeLabel, order, shuffleSeed, showNsfw])
+  }, [creators, query, activeLabel, order, shuffleSeed])
 
   const handleOrder = (next: Order) => {
     setOrder(next)
@@ -95,8 +74,14 @@ export default function CreatorsPageClient({ creators }: Props) {
     <div className="min-h-screen bg-black">
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="text-center mb-10">
-          <h1 className="text-4xl font-serif font-semibold text-white mb-3">Profiles</h1>
+          <h1 className="text-4xl font-serif font-semibold text-white mb-3">{adult ? 'Adult profiles' : 'Profiles'}</h1>
           <p className="text-gray-400 text-lg">Discover people and everything they choose to share</p>
+          <Link
+            href={adult ? '/creators' : '/creators/view/adult'}
+            className="mt-3 inline-block text-sm text-gray-500 hover:text-white transition"
+          >
+            {adult ? '← Back to Profiles' : 'Adult view (18+)'}
+          </Link>
         </div>
 
         <div className="max-w-2xl mx-auto mb-6">
@@ -156,7 +141,7 @@ export default function CreatorsPageClient({ creators }: Props) {
               <CreatorCard
                 key={creator.username}
                 creator={creator}
-                sections={visibleSections(creator, showNsfw)}
+                sections={creator.sections}
               />
             ))}
           </div>
@@ -169,9 +154,7 @@ export default function CreatorsPageClient({ creators }: Props) {
             <p className="text-gray-500">
               {query || activeLabel
                 ? 'Try a different name, handle or label'
-                : !nsfwEnabled
-                  ? 'Enable NSFW content to see more profiles'
-                  : 'Profiles appear here once they share a public page with at least 3 items'}
+                : 'Profiles appear here once they share a public page with at least 3 items'}
             </p>
           </div>
         )}
