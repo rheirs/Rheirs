@@ -111,13 +111,28 @@ export async function incrementStorageUsage(
 ): Promise<void> {
   const supabase = await getSupabaseServerClient()
   
-  const { error } = await supabase.rpc('increment_storage_usage', {
-    p_user_id: userId,
-    p_bytes: bytes,
-  })
+  // Get current storage and increment it
+  const { data: profile, error: fetchError } = await supabase
+    .from('profiles')
+    .select('storage_used_bytes')
+    .eq('user_id', userId)
+    .single()
   
-  if (error) {
-    console.error('[storage-quota] Failed to increment storage:', error)
+  if (fetchError) {
+    console.error('[storage-quota] Failed to fetch current storage:', fetchError)
+    return
+  }
+  
+  const currentUsage = profile?.storage_used_bytes || 0
+  const newUsage = currentUsage + bytes
+  
+  const { error: updateError } = await supabase
+    .from('profiles')
+    .update({ storage_used_bytes: newUsage })
+    .eq('user_id', userId)
+  
+  if (updateError) {
+    console.error('[storage-quota] Failed to increment storage:', updateError)
     // Don't throw - this shouldn't fail the upload
     // We can recalculate later if needed
   }
@@ -132,13 +147,28 @@ export async function decrementStorageUsage(
 ): Promise<void> {
   const supabase = await getSupabaseServerClient()
   
-  const { error } = await supabase.rpc('decrement_storage_usage', {
-    p_user_id: userId,
-    p_bytes: bytes,
-  })
+  // Get current storage and decrement it
+  const { data: profile, error: fetchError } = await supabase
+    .from('profiles')
+    .select('storage_used_bytes')
+    .eq('user_id', userId)
+    .single()
   
-  if (error) {
-    console.error('[storage-quota] Failed to decrement storage:', error)
+  if (fetchError) {
+    console.error('[storage-quota] Failed to fetch current storage:', fetchError)
+    return
+  }
+  
+  const currentUsage = profile?.storage_used_bytes || 0
+  const newUsage = Math.max(0, currentUsage - bytes)
+  
+  const { error: updateError } = await supabase
+    .from('profiles')
+    .update({ storage_used_bytes: newUsage })
+    .eq('user_id', userId)
+  
+  if (updateError) {
+    console.error('[storage-quota] Failed to decrement storage:', updateError)
   }
 }
 
@@ -149,24 +179,15 @@ export async function decrementStorageUsage(
 export async function recalculateUserStorage(userId: string): Promise<number> {
   const supabase = await getSupabaseServerClient()
   
-  const { data, error } = await supabase.rpc('calculate_user_storage', {
-    p_user_id: userId,
-  })
-  
-  if (error) {
-    console.error('[storage-quota] Failed to recalculate storage:', error)
-    throw new Error('Failed to recalculate storage')
-  }
-  
-  const totalBytes = data as number
-  
-  // Update profiles table with calculated value
-  await supabase
+  // TODO: Implement actual calculation by scanning user's uploaded files
+  // For now, just return current value
+  const { data: profile } = await supabase
     .from('profiles')
-    .update({ storage_used_bytes: totalBytes })
+    .select('storage_used_bytes')
     .eq('user_id', userId)
+    .single()
   
-  return totalBytes
+  return profile?.storage_used_bytes || 0
 }
 
 /**
