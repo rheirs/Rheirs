@@ -23,6 +23,7 @@ export const SITE_DESCRIPTION = `Put your art, projects and everything else in o
 export const LANDING = {
   hero: {
     headline: 'One profile for everything you make.',
+    tagline: 'Dump it. Curate it. Send it to anyone.',
     subline: `Art, photos, music, writing and projects, organized into ${TERM.plural} that are easy to walk through. Every ${TERM.singular} stays private until you choose to share it.`,
     primary: 'Create your profile',
     secondary: 'Browse profiles',
