@@ -16,6 +16,7 @@ import {
   COMPRESSION_PRESETS,
   MAX_COMPRESSED_FILE_SIZE 
 } from '@/shared/lib/image-compress'
+import { uploadImageToR2 } from '@/shared/lib/r2-upload-client'
 
 // Rate limiting constants
 const UPLOADS_PER_MINUTE = 12
@@ -26,6 +27,15 @@ const RETRY_DELAY_BASE = 2000 // 2 seconds, doubles each retry
 class UploadWorker {
   private processing = false
   private processingTasks = new Set<string>()
+
+  constructor() {
+    // Restart when tasks go back to 'queued', e.g. from "Retry Failed"
+    useUploadQueue.subscribe((state) => {
+      if (!this.processing && state.queue.some((t) => t.status === 'queued')) {
+        this.startProcessing()
+      }
+    })
+  }
 
   /**
    * Add files to upload queue with validation
@@ -170,18 +180,13 @@ class UploadWorker {
 
       updateTask(task.id, { progress: 30 })
 
-      // Step 3: Upload to Cloudinary
+      // Step 3: presigned PUT to R2, then confirm (which counts the quota)
       updateTask(task.id, { status: 'uploading', progress: 40 })
 
-      const url = await this.uploadToCloudinary(
-        compressedFile, 
-        task.sectionId,
-        (progress) => {
-          // Update progress during upload (40-95)
-          const uploadProgress = 40 + (progress * 0.55)
-          updateTask(task.id, { progress: Math.round(uploadProgress) })
-        }
-      )
+      // The owner is taken from the session on the server
+      const url = await uploadImageToR2(compressedFile, '', (progress) => {
+        updateTask(task.id, { progress: Math.round(40 + progress * 0.55) })
+      })
 
       // Step 4: Success
       updateTask(task.id, { 
@@ -228,60 +233,6 @@ class UploadWorker {
   }
 
   /**
-   * Upload file to Cloudinary with progress tracking
-   */
-  private async uploadToCloudinary(
-    file: File,
-    sectionId: string,
-    onProgress?: (progress: number) => void
-  ): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('sectionId', sectionId)
-
-      const xhr = new XMLHttpRequest()
-
-      xhr.upload.addEventListener('progress', (e) => {
-        if (e.lengthComputable) {
-          const progress = e.loaded / e.total
-          onProgress?.(progress)
-        }
-      })
-
-      xhr.addEventListener('load', () => {
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            const response = JSON.parse(xhr.responseText)
-            resolve(response.url)
-          } catch (error) {
-            reject(new Error('Invalid response from server'))
-          }
-        } else {
-          try {
-            const errorData = JSON.parse(xhr.responseText)
-            reject(new Error(errorData.error || `Upload failed (${xhr.status})`))
-          } catch {
-            reject(new Error(`Upload failed (${xhr.status})`))
-          }
-        }
-      })
-
-      xhr.addEventListener('error', () => {
-        reject(new Error('Network error during upload'))
-      })
-
-      xhr.addEventListener('abort', () => {
-        reject(new Error('Upload cancelled'))
-      })
-
-      xhr.open('POST', '/api/upload/gallery')
-      xhr.setRequestHeader('Accept', 'application/json')
-      xhr.send(formData)
-    })
-  }
-
-  /**
    * Determine if error is retryable
    */
   private shouldRetry(error: unknown): boolean {
@@ -302,6 +253,8 @@ class UploadWorker {
 
     const nonRetryablePatterns = [
       'invalid',
+      'quota',
+      'not allowed',
       'too large',
       'unsupported',
       'validation',

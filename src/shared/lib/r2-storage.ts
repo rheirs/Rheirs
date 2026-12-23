@@ -32,6 +32,8 @@ if (R2_CONFIGURED) {
   
   r2Client = new S3Client({
     region: 'auto', // R2 doesn't use regions, but SDK requires this
+    // Otherwise presigned PUT URLs carry a checksum of an empty body
+    requestChecksumCalculation: 'WHEN_REQUIRED',
     endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
     credentials: {
       accessKeyId: process.env.R2_ACCESS_KEY_ID!,

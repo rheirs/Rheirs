@@ -15,6 +15,7 @@ import ConfirmDialog from '@/shared/components/ConfirmDialog'
 import { FileValidationDialog } from '@/shared/components/FileValidationDialog'
 import { validateImageFile } from '@/shared/lib/image-compress'
 import { useUploadWorker } from '@/shared/lib/uploadWorker'
+import { ZipUploadDialog, SectionDownloadButton } from './ZipDialogs'
 import { useUploadQueue } from '@/shared/stores/uploadQueueStore'
 import { useUploadQueueObserver } from '@/shared/hooks/useUploadQueueObserver'
 import { useToast } from '@/shared/components/Toast'
@@ -253,6 +254,8 @@ export default function BlockSectionEditor({
             </button>
           )}
 
+          <SectionDownloadButton title={edit.title || section.title} blocks={edit.blocks} />
+
           {confirmingDelete ? (
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs text-gray-400 hidden sm:inline">Delete?</span>
@@ -436,6 +439,8 @@ function BlockEditor({
   setConfirmingImageDelete: (val: ImageDeleteState | null) => void
 }) {
   const [uploading, setUploading] = useState(false)
+  const [zipFile, setZipFile] = useState<File | null>(null)
+  const zipInputRef = useRef<HTMLInputElement>(null)
   const [galleryDragIndex, setGalleryDragIndex] = useState<number | null>(null)
   const [galleryOverIndex, setGalleryOverIndex] = useState<number | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -534,8 +539,14 @@ function BlockEditor({
     sectionId,
     blockId: block.id,
     onUploadComplete: handleGalleryUploadComplete,
-    onUploadError: (error, fileName) => {
+    onUploadError: (error, fileName, task) => {
       addToast('error', `Failed to upload ${fileName}: ${error}`)
+      // If the last file of a batch fails, still save the ones that made it
+      const batch = useUploadQueue.getState().queue.filter((t) => t.batchId === task.batchId)
+      const done = batch.every((t) => t.status === 'success' || t.status === 'error')
+      if (done && batch.some((t) => t.status === 'success')) {
+        onUpdate({ content: { ...blockRef.current.content, images: imagesRef.current } })
+      }
     },
   })
 
@@ -570,6 +581,12 @@ function BlockEditor({
   const handleMultipleImageUpload = async (files: FileList) => {
     // Use upload worker for gallery uploads - handles validation, compression, rate limiting
     const filesArray = Array.from(files)
+
+    const zip = filesArray.find((f) => /\.(zip|cbz)$/i.test(f.name))
+    if (zip) {
+      setZipFile(zip)
+      return
+    }
     
     // Queue all files - they'll be processed by the upload worker
     // Images will be added to the block as they complete via useUploadQueueObserver
@@ -1112,6 +1129,36 @@ function BlockEditor({
             }}
             className="hidden"
           />
+
+          <button
+            type="button"
+            onClick={() => zipInputRef.current?.click()}
+            className="text-xs text-gray-400 hover:text-white underline"
+          >
+            Upload a .zip or .cbz
+          </button>
+          <input
+            ref={zipInputRef}
+            type="file"
+            accept=".zip,.cbz"
+            onChange={(e) => {
+              setZipFile(e.target.files?.[0] ?? null)
+              e.target.value = ''
+            }}
+            className="hidden"
+          />
+          {zipFile && (
+            <ZipUploadDialog
+              file={zipFile}
+              onClose={() => setZipFile(null)}
+              onConfirm={(images) => {
+                void queueFiles(images, sectionId, block.id, (fileName, error) =>
+                  addToast('error', `${fileName}: ${error}`)
+                )
+                setZipFile(null)
+              }}
+            />
+          )}
 
           {(block.content.images?.length || 0) > 0 && (() => {
             const rawImgs = block.content.images || []

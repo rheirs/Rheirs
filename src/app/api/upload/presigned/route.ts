@@ -14,6 +14,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseServerClient } from '@/shared/lib/supabase-server'
 import { checkStorageQuota } from '@/shared/lib/storage-quota'
+import { checkRateLimit, getClientIP, RateLimits } from '@/shared/lib/rate-limit'
 import {
   generatePresignedUploadUrl,
   ALLOWED_IMAGE_TYPES,
@@ -43,6 +44,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  const limit = checkRateLimit(`presigned:${getClientIP(request)}`, RateLimits.GALLERY_UPLOAD)
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: 'Rate limit exceeded. Please try again shortly.' },
+      { status: 429, headers: limit.headers }
+    )
+  }
+
   let body: PresignedRequest
   try {
     body = await request.json()
@@ -60,6 +69,10 @@ export async function POST(request: NextRequest) {
       { error: 'Missing required fields: fileName, contentType, size' },
       { status: 400 }
     )
+  }
+
+  if (!/^[a-z-]+$/.test(folder)) {
+    return NextResponse.json({ error: 'Invalid folder' }, { status: 400 })
   }
 
   const normalizedType = contentType.split(';')[0].trim().toLowerCase()

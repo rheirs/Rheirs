@@ -14,7 +14,7 @@ interface UploadQueueObserverOptions {
   sectionId: string
   blockId: string
   onUploadComplete: (task: UploadTask) => void
-  onUploadError?: (error: string, fileName: string) => void
+  onUploadError?: (error: string, fileName: string, task: UploadTask) => void
 }
 
 /**
@@ -45,7 +45,9 @@ export function useUploadQueueObserver({
   useEffect(() => {
     for (const task of relevantTasks) {
       // Skip if already processed
-      if (processedTaskIds.current.has(task.id)) {
+      // Failures are keyed per attempt, so a later successful retry is still handled
+      const attempt = `${task.id}:${task.retryCount}`
+      if (processedTaskIds.current.has(task.id) || processedTaskIds.current.has(attempt)) {
         continue
       }
 
@@ -57,8 +59,8 @@ export function useUploadQueueObserver({
 
       if (task.status === 'error' && task.error) {
         console.log('[UploadQueueObserver] Upload failed:', task.fileName, task.error)
-        onUploadError?.(task.error, task.fileName)
-        processedTaskIds.current.add(task.id)
+        onUploadError?.(task.error, task.fileName, task)
+        processedTaskIds.current.add(attempt)
       }
     }
   }, [relevantTasks, onUploadComplete, onUploadError])

@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!key.startsWith(`rheirs/${user.id}/`)) {
+  if (!key.startsWith(`users/${user.id}/`)) {
     return NextResponse.json(
       { error: 'Invalid key - does not belong to user' },
       { status: 403 }

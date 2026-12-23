@@ -1,3 +1,10 @@
+// Section zip download reads images with fetch(), so their hosts must be in connect-src
+const r2Domain = (process.env.NEXT_PUBLIC_R2_DOMAIN || '').replace(/\/+$/, '')
+const imageHosts = [
+  r2Domain && (/^https?:\/\//i.test(r2Domain) ? r2Domain : `https://${r2Domain}`),
+  'https://res.cloudinary.com',
+].filter(Boolean).join(' ')
+
 const nextConfig = {
   compress: true,
   poweredByHeader: false,
@@ -104,7 +111,7 @@ const nextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.supabase.co https://vercel.live wss://*.supabase.co https://*.r2.cloudflarestorage.com https://challenges.cloudflare.com",
+              `connect-src 'self' https://*.supabase.co https://vercel.live wss://*.supabase.co https://*.r2.cloudflarestorage.com https://challenges.cloudflare.com ${imageHosts}`,
               "media-src 'self' https: blob:",
               "object-src 'none'",
               "base-uri 'self'",
