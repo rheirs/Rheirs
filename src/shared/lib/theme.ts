@@ -7,14 +7,28 @@ export interface Theme {
   to: string
 }
 
-export const DEFAULT_THEME: Theme = { from: '#1a2150', to: '#4f73ee' }
+export const DEFAULT_THEME: Theme = { from: '#000000', to: '#111111' }
+
+/** The default is set by hand: neutral black surfaces, with dark blue and white for details. */
+const DEFAULT_VARS = {
+  '--surface': '0 0 0',
+  '--raised': '15 15 15',
+  '--field': '24 24 24',
+  '--line': '42 42 42',
+  '--line-strong': '61 61 61',
+  '--page-top': '0 0 0',
+  '--page-bottom': '17 17 17',
+  '--tile-from': '10 10 14',
+  '--tile-to': '39 57 125',
+  '--accent': '124 156 255',
+}
 
 export const THEME_PRESETS: Array<Theme & { name: string }> = [
-  { name: 'Midnight blue', ...DEFAULT_THEME },
+  { name: 'Default black', ...DEFAULT_THEME },
+  { name: 'Midnight blue', from: '#1a2150', to: '#4f73ee' },
   { name: 'Sepia', from: '#342b21', to: '#dfc6a2' },
   { name: 'Orchid', from: '#3b1d42', to: '#e0a0d8' },
   { name: 'Forest', from: '#10301f', to: '#a0dfa8' },
-  { name: 'Black', from: '#000000', to: '#3a3a3a' },
 ]
 
 export const isHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
@@ -51,6 +65,7 @@ function limit(c: RGB, target: number, toward: RGB) {
 }
 
 export function themeVars(theme: Theme): Record<string, string> {
+  if (theme.from === DEFAULT_THEME.from && theme.to === DEFAULT_THEME.to) return DEFAULT_VARS
   const [dark, light] = [rgb(theme.from), rgb(theme.to)].sort((a, b) => luminance(a) - luminance(b))
   const surface = limit(mix(dark, BLACK, 0.4), 0.012, BLACK)
   const vars: Record<string, RGB> = {
