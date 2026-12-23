@@ -79,9 +79,17 @@ export async function POST(request: Request) {
       { headers: rateLimitResult.headers }
     )
   } catch (err) {
-    console.error('[banner/route] Upload failed:', err instanceof Error ? err.message : 'unknown')
+    console.error('[banner/route] Upload failed:', err)
+    console.error('[banner/route] Error details:', {
+      message: err instanceof Error ? err.message : 'unknown',
+      stack: err instanceof Error ? err.stack : undefined,
+      type: err instanceof Error ? err.constructor.name : typeof err,
+    })
+    
+    // Return more helpful error message
+    const errorMessage = err instanceof Error ? err.message : 'Banner upload failed. Please try again.'
     return NextResponse.json(
-      { error: 'Banner upload failed. Please try again.' },
+      { error: errorMessage },
       { status: 500 }
     )
   }
