@@ -9,6 +9,7 @@ import QuoteBlock from '@/features/sections/components/blocks/QuoteBlock'
 import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
 import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
 import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
+import MusicBlock from '@/features/sections/components/blocks/MusicBlock'
 import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
 import GuestbookBlock from '@/features/sections/components/blocks/GuestbookBlock'
 import { ExternalLink } from 'lucide-react'
@@ -100,6 +101,8 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
                   return <LinksBlock key={block.id} block={block} />
                 case 'audio':
                   return <AudioBlock key={block.id} block={block} />
+                case 'music':
+                  return <MusicBlock key={block.id} block={block} />
                 case 'embed':
                   return <EmbedBlock key={block.id} block={block} />
                 case 'guestbook':

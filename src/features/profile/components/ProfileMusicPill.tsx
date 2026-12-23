@@ -3,6 +3,7 @@
 import { Play, Pause, Music } from 'lucide-react'
 import { useAudioPlayer } from '@/shared/contexts/AudioPlayerContext'
 import { sanitizeUrl } from '@/shared/lib/sanitize'
+import { appleLinkFrom, embedFor } from '@/shared/lib/music'
 
 interface Props {
   audioUrl: string
@@ -23,6 +24,23 @@ export default function ProfileMusicPill({ audioUrl, title, artist, coverUrl }: 
   const isPlaying = isCurrent && state.isPlaying
   const label = [title, artist].filter(Boolean).join(' - ') || 'Profile music'
 
+  const embed = embedFor(audioUrl)
+  const appleLink = appleLinkFrom(audioUrl)
+
+  if (embed) {
+    return (
+      <iframe
+        src={embed.src}
+        height={embed.height}
+        title={label}
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        allow="encrypted-media; clipboard-write"
+        className="block w-full max-w-sm rounded-xl border-0"
+      />
+    )
+  }
+
   const handleClick = () => {
     if (isCurrent) {
       togglePlay()
@@ -32,6 +50,7 @@ export default function ProfileMusicPill({ audioUrl, title, artist, coverUrl }: 
   }
 
   return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-1">
     <button
       type="button"
       onClick={handleClick}
@@ -60,5 +79,11 @@ export default function ProfileMusicPill({ audioUrl, title, artist, coverUrl }: 
         )}
       </div>
     </button>
+      {appleLink && (
+        <a href={appleLink} target="_blank" rel="noopener noreferrer" className="text-xs text-gray-400 hover:text-white">
+          30s preview. Full song on Apple Music
+        </a>
+      )}
+    </div>
   )
 }

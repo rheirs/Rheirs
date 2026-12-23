@@ -11,6 +11,8 @@ import { FileValidationDialog } from '@/shared/components/FileValidationDialog'
 import { validateImageFile } from '@/shared/lib/image-compress'
 import ProfileBackgroundEditor from './ProfileBackgroundEditor'
 import ProfileLabelsEditor from './ProfileLabelsEditor'
+import MusicSearch from '@/features/music/components/MusicSearch'
+import { appleLinkFrom, embedFor, toProfileMusicUrl } from '@/shared/lib/music'
 
 const AUTO_SAVE_DELAY = 800 // 800ms debounce
 const SAVED_INDICATOR_DURATION = 2000 // Show "Saved" for 2 seconds
@@ -556,7 +558,46 @@ export default function ProfileEditor({ profile, onSaved }: Props) {
                 Shown at the top of your profile. Leave it empty and no player appears.
               </p>
 
-              {musicUrl ? (
+              <div className="mb-3">
+                <MusicSearch
+                  onSelect={(track) => {
+                    setMusicUrl(toProfileMusicUrl(track))
+                    setMusicTitle(track.title)
+                    setMusicArtist(track.artist || '')
+                    setMusicCoverUrl(track.artworkUrl || '')
+                    triggerAutoSave()
+                  }}
+                />
+              </div>
+
+              {musicUrl && (embedFor(musicUrl) || appleLinkFrom(musicUrl)) ? (
+                <div className="flex items-center gap-3 rounded-lg border border-ink-line p-3">
+                  {musicCoverUrl && (
+                    <img src={sanitizeUrl(musicCoverUrl)} alt="" className="h-12 w-12 shrink-0 rounded object-cover" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm text-white">{musicTitle}</div>
+                    <div className="truncate text-xs text-gray-500">
+                      {[musicArtist, embedFor(musicUrl) ? 'Full player on your profile' : '30s preview'].filter(Boolean).join(', ')}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMusicUrl('')
+                      setMusicTitle('')
+                      setMusicArtist('')
+                      setMusicCoverUrl('')
+                      triggerAutoSave()
+                    }}
+                    className="p-1 text-gray-500 hover:text-red-400 shrink-0"
+                    aria-label="Remove music"
+                    title="Remove music"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ) : musicUrl ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 rounded-lg border border-ink-line p-3">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-gray-800 flex items-center justify-center">
@@ -645,10 +686,10 @@ export default function ProfileEditor({ profile, onSaved }: Props) {
                   type="button"
                   onClick={() => pickFile('audio/*', handleMusicUpload)}
                   disabled={uploadingMusic}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-700 px-4 py-6 text-sm text-gray-400 transition hover:border-gray-600 hover:text-white disabled:opacity-50"
+                  className="flex items-center gap-2 text-xs text-gray-500 hover:text-white disabled:opacity-50"
                 >
-                  <Upload size={18} />
-                  {uploadingMusic ? 'Uploading...' : 'Upload a song (MP3, WAV, etc.)'}
+                  <Upload size={14} />
+                  {uploadingMusic ? 'Uploading...' : 'Or upload your own audio file'}
                 </button>
               )}
             </div>

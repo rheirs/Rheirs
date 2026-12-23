@@ -72,6 +72,9 @@ export function countSectionItems(blocks: Block[] | null | undefined): number {
           count += content.images.filter((img) => img?.url).length
         }
         break
+      case 'music':
+        count += content.tracks?.length || 0
+        break
       case 'audio':
         if (content.audioUrl) count += 1
         break

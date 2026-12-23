@@ -8,6 +8,7 @@ import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import GuestbookEditor from './GuestbookEditor'
+import MusicEditor from './MusicEditor'
 import MinorUpdateToggle from './MinorUpdateToggle'
 import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
 import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
@@ -743,6 +744,8 @@ function BlockEditor({
       )}
 
       {block.type === 'guestbook' && <GuestbookEditor block={block} sectionId={sectionId} onUpdate={onUpdate} />}
+
+      {block.type === 'music' && <MusicEditor block={block} onUpdate={onUpdate} />}
 
       {block.type === 'text' && (
         <textarea
@@ -1995,6 +1998,8 @@ function getDefaultContent(type: Block['type']): Block['content'] {
       return { links: [] }
     case 'audio':
       return { audioUrl: '', audioCoverUrl: '', audioTitle: '', audioArtist: '', audioAutoPlay: false, loop: false, volume: 0.7 }
+    case 'music':
+      return { tracks: [] }
     case 'divider':
       return {}
     case 'embed':

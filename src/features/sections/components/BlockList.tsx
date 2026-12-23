@@ -11,6 +11,7 @@ import {
   DividerBlock,
   LinksBlock,
   AudioBlock,
+  MusicBlock,
   EmbedBlock,
 } from './blocks'
 import GuestbookBlock from './blocks/GuestbookBlock'
@@ -56,6 +57,8 @@ export default function BlockList({ sectionId, blocks }: Props) {
             return <LinksBlock key={block.id} block={block} />
           case 'audio':
             return <AudioBlock key={block.id} block={block} />
+          case 'music':
+            return <MusicBlock key={block.id} block={block} />
           case 'embed':
             return <EmbedBlock key={block.id} block={block} />
           case 'guestbook':

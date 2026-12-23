@@ -1,6 +1,6 @@
 'use client'
 
-import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2, MessageSquare } from 'lucide-react'
+import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2, MessageSquare, Music } from 'lucide-react'
 import { Block } from '@/shared/lib/types'
 
 interface Props {
@@ -58,6 +58,13 @@ const BLOCK_OPTIONS = [
     description: 'Button-style external links',
     icon: Link,
     color: 'from-cyan-950/40 to-cyan-900/40 border-cyan-800/40',
+  },
+  {
+    type: 'music' as const,
+    label: 'Music',
+    description: 'Search songs or paste Spotify & SoundCloud links',
+    icon: Music,
+    color: 'from-fuchsia-950/40 to-fuchsia-900/40 border-fuchsia-800/40',
   },
   {
     type: 'embed' as const,

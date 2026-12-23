@@ -11,6 +11,8 @@ import {
   DividerBlock,
   LinksBlock,
   AudioBlock,
+  MusicBlock,
+  EmbedBlock,
 } from './blocks'
 import LockedBlock from './LockedBlock'
 import GuestbookBlock from './blocks/GuestbookBlock'
@@ -77,6 +79,8 @@ export default function BlockSection({ section }: Props) {
       {!block.locked && block.type === 'divider' && <DividerBlock block={block} />}
       {!block.locked && block.type === 'links' && <LinksBlock block={block} />}
       {!block.locked && block.type === 'audio' && <AudioBlock block={block} />}
+      {!block.locked && block.type === 'music' && <MusicBlock block={block} />}
+      {!block.locked && block.type === 'embed' && <EmbedBlock block={block} />}
       {!block.locked && block.type === 'guestbook' && <GuestbookBlock block={block} sectionId={section.id} />}
     </div>
   )

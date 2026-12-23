@@ -112,6 +112,7 @@ export type BlockType =
   | 'divider'
   | 'links'
   | 'audio'
+  | 'music'
   | 'embed'
   | 'guestbook'
 
@@ -157,6 +158,9 @@ export interface BlockContent {
     icon?: string
     iconUrl?: string
   }>
+
+  // Music block: songs from streaming services (see shared/lib/music)
+  tracks?: import('./music').MusicTrack[]
 
   audioUrl?: string
   audioTitle?: string

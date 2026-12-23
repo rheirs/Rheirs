@@ -6,6 +6,7 @@ export { default as QuoteBlock } from './QuoteBlock'
 export { default as DividerBlock } from './DividerBlock'
 export { default as LinksBlock } from './LinksBlock'
 export { default as AudioBlock } from './AudioBlock'
+export { default as MusicBlock } from './MusicBlock'
 
 export { default as EmbedBlock } from './EmbedBlock'
 export { default as GuestbookBlock } from './GuestbookBlock'
