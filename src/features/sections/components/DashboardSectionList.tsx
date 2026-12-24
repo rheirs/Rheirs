@@ -1,5 +1,6 @@
 'use client'
 
+import VisibilitySelect from './VisibilitySelect'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react'
 import Link from 'next/link'
@@ -207,28 +208,11 @@ export default function DashboardSectionList({
                 </select>
               )}
 
-              <button
-                type="button"
-                role="switch"
-                aria-checked={section.visible}
-                aria-label={`${title} is public`}
-                onClick={() => onToggleVisible(section.id, !section.visible)}
-                className="group flex shrink-0 items-center gap-2 rounded-full py-1 pl-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <span className={`hidden w-12 text-right sm:inline ${section.visible ? 'text-white' : 'text-gray-500'}`}>
-                  {section.visible ? 'Public' : 'Private'}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={`relative h-5 w-9 rounded-full transition-colors ${section.visible ? 'bg-accent' : 'bg-ink-line-strong'}`}
-                >
-                  <span
-                    className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white motion-safe:transition-transform ${
-                      section.visible ? 'translate-x-[1.125rem]' : 'translate-x-0.5'
-                    }`}
-                  />
-                </span>
-              </button>
+              <VisibilitySelect
+                visible={section.visible}
+                title={title}
+                onChange={(visible) => onToggleVisible(section.id, visible)}
+              />
 
               <Link
                 href={`/dashboard/sections/${section.id}?from=${encodeURIComponent(returnTo)}`}

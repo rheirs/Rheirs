@@ -8,6 +8,7 @@ import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import GuestbookEditor from './GuestbookEditor'
+import VisibilitySelect from './VisibilitySelect'
 import MusicEditor from './MusicEditor'
 import ThoughtsEditor from './ThoughtsEditor'
 import MinorUpdateToggle from './MinorUpdateToggle'
@@ -218,25 +219,11 @@ export default function BlockSectionEditor({
 
         {/* Status indicators and actions - wrap on mobile */}
         <div className="flex items-center gap-2 sm:gap-3 order-3 w-full sm:w-auto flex-wrap sm:flex-nowrap">
-          {edit.visible ? (
-            <span className="flex items-center gap-1 text-xs text-green-400 bg-green-500/10 px-2 py-1 rounded shrink-0">
-              <Globe size={10} />
-              Public
-            </span>
-          ) : (
-            <>
-              <span className="flex items-center gap-1 text-xs text-gray-300 bg-gray-500/10 px-2 py-1 rounded shrink-0">
-                Only you can see this
-              </span>
-              <button
-                onClick={() => onUpdate((prev) => ({ ...prev, visible: true }))}
-                className="px-3 py-1 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded flex items-center gap-1 shrink-0"
-              >
-                <Globe size={12} />
-                <span>Make public</span>
-              </button>
-            </>
-          )}
+          <VisibilitySelect
+            visible={edit.visible}
+            title={edit.title || 'this section'}
+            onChange={(visible) => onUpdate((prev) => ({ ...prev, visible }))}
+          />
 
           <button
             onClick={handleCopyLink}
@@ -304,19 +291,6 @@ export default function BlockSectionEditor({
               />
             </div>
             <div className="space-y-3 pt-6">
-              <div className="flex items-center gap-2">
-                <input
-                  id={`visible-${section.id}`}
-                  type="checkbox"
-                  checked={edit.visible}
-                  onChange={(e) => onUpdate((prev) => ({ ...prev, visible: e.target.checked }))}
-                  className="h-4 w-4"
-                />
-                <label htmlFor={`visible-${section.id}`} className="text-sm text-gray-300">
-                  Public (anyone with your profile link can see this)
-                </label>
-              </div>
-              
               {/* NSFW Toggle */}
               <div className="flex items-center gap-2">
                 <input
