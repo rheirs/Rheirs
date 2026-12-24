@@ -82,7 +82,6 @@ export interface Database {
           blocks: Json
           position: number
           visible: boolean
-          published: boolean
           published_at: string | null
           category_id: string | null
           view_count: number
@@ -102,7 +101,6 @@ export interface Database {
           blocks?: Json
           position?: number
           visible?: boolean
-          published?: boolean
           published_at?: string | null
           category_id?: string | null
           view_count?: number
@@ -122,7 +120,6 @@ export interface Database {
           blocks?: Json
           position?: number
           visible?: boolean
-          published?: boolean
           published_at?: string | null
           category_id?: string | null
           view_count?: number

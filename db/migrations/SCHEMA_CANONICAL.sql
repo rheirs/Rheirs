@@ -1,3 +1,4 @@
+-- NOTE: after running this file, run 062 and 063. 063 removes sections.published, so do not re-run this file afterwards.
 -- ============================================================================
 -- RHEIRS — CANONICAL SCHEMA (post-redesign)
 -- Supersedes migrations 001-036. Safe to run on a fresh database.
