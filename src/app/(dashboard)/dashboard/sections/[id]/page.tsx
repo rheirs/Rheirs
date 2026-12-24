@@ -44,12 +44,25 @@ function EditSectionInner() {
 
   const [sectionsLoaded, setSectionsLoaded] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [stuck, setStuck] = useState(false)
+
+  const waiting = loading || !sectionsLoaded
+  useEffect(() => {
+    if (!waiting) return setStuck(false)
+    const timer = setTimeout(() => setStuck(true), 20000)
+    return () => clearTimeout(timer)
+  }, [waiting])
 
   useEffect(() => {
-    loadProfile().then(async (p) => {
-      if (p?.id) await loadSections(p.id as string)
-      setSectionsLoaded(true)
-    })
+    loadProfile()
+      .then(async (p) => {
+        if (p?.id) await loadSections(p.id as string)
+        setSectionsLoaded(true)
+      })
+      .catch((error) => {
+        console.error('Failed to load section:', error)
+        setStuck(true)
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -110,6 +123,17 @@ function EditSectionInner() {
     } finally {
       window.location.assign(href)
     }
+  }
+
+  if (stuck && waiting) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
+        <p className="text-gray-400">This section is taking too long to load. Check your connection.</p>
+        <button type="button" onClick={() => window.location.reload()} className="ui-btn-primary ui-btn-sm">
+          Try again
+        </button>
+      </div>
+    )
   }
 
   if (loading || !sectionsLoaded || leaving) {

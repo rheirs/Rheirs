@@ -154,7 +154,7 @@ export default function CreatorsPageClient({ creators, adult = false }: Props) {
             <p className="text-gray-500">
               {query || activeLabel
                 ? 'Try a different name, handle or label'
-                : 'Profiles appear here once they share a public page with at least 3 items'}
+                : 'Profiles appear here once they share a public page with at least 3 items or a few paragraphs'}
             </p>
           </div>
         )}

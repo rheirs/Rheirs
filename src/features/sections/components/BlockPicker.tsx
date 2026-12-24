@@ -1,6 +1,6 @@
 'use client'
 
-import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2, MessageSquare, Music } from 'lucide-react'
+import { X, Type, Image, Grid, LayoutList, Quote, Minus, Link, Code2, MessageSquare, Music, MessageCircle } from 'lucide-react'
 import { Block } from '@/shared/lib/types'
 
 interface Props {
@@ -51,6 +51,12 @@ const BLOCK_OPTIONS = [
     label: 'Links',
     description: 'Button-style external links',
     icon: Link,
+  },
+  {
+    type: 'thoughts' as const,
+    label: 'Thoughts',
+    description: 'Short dated posts, newest or oldest first',
+    icon: MessageCircle,
   },
   {
     type: 'music' as const,

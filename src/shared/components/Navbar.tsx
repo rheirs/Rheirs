@@ -29,7 +29,8 @@ export default function Navbar() {
     
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        checkUser(supabase)
+        // Deferred so no Supabase call runs while the auth callback holds the lock
+        setTimeout(() => checkUser(supabase), 0)
       } else {
         setUser(null)
         setUsername(null)

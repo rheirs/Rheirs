@@ -3,13 +3,19 @@ import { getSectionImages } from './block-media'
 
 /**
  * Listing rule (decided): a profile is listed on the Profiles page when it has
- * at least 1 public section with at least 3 items of any media. Private sections do
- * not count, and there is no opt-in step.
+ * at least 1 public section with at least 3 items. Writing counts by length. Private
+ * sections do not count, and there is no opt-in step.
  *
  * "Public section" means `sections.visible = true`.
  */
 export const LISTING_MIN_SECTIONS = 1
 export const LISTING_MIN_ITEMS = 3
+/** This much writing counts as one item (roughly 50 to 60 English words). */
+export const LISTING_CHARS_PER_ITEM = 300
+
+/** Length of the words themselves, without markup or runs of spaces. */
+const writingLength = (value?: string) =>
+  (value || '').replace(/<[^>]*>|&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().length
 
 /**
  * Listing extras (decided): besides the rule above, a profile needs an avatar,
@@ -55,14 +61,24 @@ export function meetsListingExtras(profile: ListingExtrasInput, now: Date = new 
   return missingListingExtras(profile).length === 0
 }
 
-/** Counts media items in a section: images, gallery/carousel images, audio and embeds. */
+/**
+ * Counts what a section holds: images, songs, audio, embeds, plus writing by total length.
+ * Keep in step with section_item_count() in db/migrations/061_count_writing.sql.
+ */
 export function countSectionItems(blocks: Block[] | null | undefined): number {
   if (!Array.isArray(blocks)) return 0
   let count = 0
+  let characters = 0
   for (const block of blocks) {
     const content = block?.content
     if (!content) continue
     switch (block.type) {
+      case 'text':
+        characters += writingLength(content.text)
+        break
+      case 'quote':
+        characters += writingLength(content.quote)
+        break
       case 'image':
         if (content.image?.url) count += 1
         break
@@ -71,6 +87,9 @@ export function countSectionItems(blocks: Block[] | null | undefined): number {
         if (Array.isArray(content.images)) {
           count += content.images.filter((img) => img?.url).length
         }
+        break
+      case 'thoughts':
+        for (const thought of content.thoughts || []) characters += writingLength(thought.text)
         break
       case 'music':
         count += content.tracks?.length || 0
@@ -85,7 +104,7 @@ export function countSectionItems(blocks: Block[] | null | undefined): number {
         break
     }
   }
-  return count
+  return count + Math.floor(characters / LISTING_CHARS_PER_ITEM)
 }
 
 /** First image in a section, used as the section cover on listing cards. */

@@ -9,6 +9,7 @@ import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import GuestbookEditor from './GuestbookEditor'
 import MusicEditor from './MusicEditor'
+import ThoughtsEditor from './ThoughtsEditor'
 import MinorUpdateToggle from './MinorUpdateToggle'
 import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
 import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
@@ -744,6 +745,8 @@ function BlockEditor({
       )}
 
       {block.type === 'guestbook' && <GuestbookEditor block={block} sectionId={sectionId} onUpdate={onUpdate} />}
+
+      {block.type === 'thoughts' && <ThoughtsEditor block={block} onUpdate={onUpdate} />}
 
       {block.type === 'music' && <MusicEditor block={block} onUpdate={onUpdate} />}
 
@@ -1998,6 +2001,8 @@ function getDefaultContent(type: Block['type']): Block['content'] {
       return { links: [] }
     case 'audio':
       return { audioUrl: '', audioCoverUrl: '', audioTitle: '', audioArtist: '', audioAutoPlay: false, loop: false, volume: 0.7 }
+    case 'thoughts':
+      return { thoughts: [] }
     case 'music':
       return { tracks: [] }
     case 'divider':
