@@ -39,6 +39,9 @@ module.exports = {
         black: v('--surface'),
         gray: { 900: v('--raised'), 950: v('--surface') },
       },
+      textColor: {
+        gray: { 400: v('--muted'), 500: v('--faint') },
+      },
       colors: {
         // 3-colour system: (1) neutral ink surfaces, (2) white text, (3) one accent.
         ink: {

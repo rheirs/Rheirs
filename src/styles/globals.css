@@ -16,6 +16,8 @@
     --tile-from: 10 10 14;
     --tile-to: 39 57 125;
     --accent: 124 156 255;
+    --muted: 156 163 175;
+    --faint: 107 114 128;
   }
 
   body {
@@ -170,6 +172,11 @@ html.lenis.lenis-scrolling iframe {
 
 @layer utilities {
   /* One dark-to-light sweep across a grid: each tile shows its own column's slice. */
+  /* The profile column: the owner's two colours, top to bottom of the screen. */
+  .theme-panel {
+    background: linear-gradient(180deg, rgb(var(--page-top)), rgb(var(--page-bottom))) fixed rgb(var(--page-top));
+  }
+
   .theme-tile {
     background-image: linear-gradient(90deg, rgb(var(--tile-from)), rgb(var(--tile-to)));
   }

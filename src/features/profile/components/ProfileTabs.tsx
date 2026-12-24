@@ -68,7 +68,7 @@ export default function ProfileTabs({ tabs, activeTab, onTabChange }: Props) {
   }, [])
 
   return (
-    <div className="border-b border-gray-800">
+    <div className="border-b border-ink-line">
       <nav 
         ref={scrollContainerRef}
         onMouseDown={handleMouseDown}

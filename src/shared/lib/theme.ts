@@ -21,6 +21,8 @@ const DEFAULT_VARS = {
   '--tile-from': '10 10 14',
   '--tile-to': '39 57 125',
   '--accent': '124 156 255',
+  '--muted': '156 163 175',
+  '--faint': '107 114 128',
 }
 
 export const THEME_PRESETS: Array<Theme & { name: string }> = [
@@ -67,15 +69,18 @@ function limit(c: RGB, target: number, toward: RGB) {
 export function themeVars(theme: Theme): Record<string, string> {
   if (theme.from === DEFAULT_THEME.from && theme.to === DEFAULT_THEME.to) return DEFAULT_VARS
   const [dark, light] = [rgb(theme.from), rgb(theme.to)].sort((a, b) => luminance(a) - luminance(b))
-  const surface = limit(mix(dark, BLACK, 0.4), 0.012, BLACK)
+  const surface = limit(mix(dark, BLACK, 0.75), 0.022, BLACK)
   const vars: Record<string, RGB> = {
     '--surface': surface,
     '--raised': mix(surface, WHITE, 0.95),
     '--field': mix(surface, WHITE, 0.91),
     '--line': mix(light, mix(surface, WHITE, 0.88), 0.14),
     '--line-strong': mix(light, mix(surface, WHITE, 0.8), 0.2),
-    '--page-top': surface,
-    '--page-bottom': limit(mix(light, surface, 0.45), 0.045, BLACK),
+    '--page-top': limit(dark, 0.035, BLACK),
+    '--page-bottom': limit(mix(light, dark, 0.65), 0.1, BLACK),
+    // Secondary text is lifted so it stays readable on coloured backgrounds
+    '--muted': [203, 207, 216],
+    '--faint': [172, 177, 190],
     '--tile-from': limit(mix(dark, BLACK, 0.7), 0.025, BLACK),
     '--tile-to': limit(light, 0.16, BLACK),
     '--accent': limit(light, 0.35, WHITE),

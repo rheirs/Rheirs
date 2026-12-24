@@ -263,7 +263,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
         className={`max-w-4xl mx-auto relative ${
           useGlassEffect 
             ? '' 
-            : 'border-x border-gray-800 bg-black'
+            : 'border-x border-ink-line theme-panel'
         }`}
         style={{ zIndex: 1 }}
       >
@@ -288,7 +288,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
           className={`border-b relative ${
             useGlassEffect 
               ? 'mt-40 pt-20 pb-6 px-8 border-white/10 bg-gray-900/20 backdrop-blur-sm rounded-t-[2rem]' 
-              : 'px-8 py-6 border-gray-800 bg-transparent'
+              : 'px-8 py-6 border-ink-line bg-transparent'
           }`}
         >
           {useGlassEffect ? (
@@ -409,7 +409,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
                         href={`/dashboard/sections/${activeTab.section.id}?from=${encodeURIComponent(
                           `${pathname}?section=${slugify(activeTab.title)}`
                         )}`}
-                        className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:text-white bg-gray-900/80 hover:bg-gray-800 border border-gray-800 hover:border-gray-700 rounded-lg transition"
+                        className="ml-auto inline-flex items-center gap-2 px-3 py-1.5 text-xs text-gray-300 hover:text-white bg-gray-900/80 hover:bg-gray-800 border border-ink-line hover:border-gray-700 rounded-lg transition"
                       >
                         <Pencil size={14} />
                         Edit this page
@@ -463,7 +463,7 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
         {allTabs.length === 0 && (
           <div 
             className={`px-8 py-16 text-center text-gray-500 border-t ${
-              useGlassEffect ? 'border-white/10' : 'border-gray-800'
+              useGlassEffect ? 'border-white/10' : 'border-ink-line'
             }`}
           >
             <p>No pages yet</p>
