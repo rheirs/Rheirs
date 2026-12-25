@@ -18,9 +18,9 @@ export interface ProfileSectionTab {
  * Process sections into tabs, separating NSFW content.
  * NSFW sections always shown as tabs (never hidden), but gated.
  */
-export function processProfileSections(sections: Section[]): ProfileSectionTab[] {
+export function processProfileSections(sections: Section[], includeHidden = false): ProfileSectionTab[] {
   return sections
-    .filter((s) => s.visible) // Only show visible sections
+    .filter((s) => includeHidden || s.visible) // Hidden ones are for their owner only
     .sort((a, b) => a.position - b.position)
     .map((section) => ({
       id: section.id,

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { User, Heart, EyeOff, Pencil, ArrowLeft } from 'lucide-react'
@@ -25,6 +25,7 @@ import {
 import ProfileMenu from './ProfileMenu'
 import SectionCounts from '@/features/sections/components/SectionCounts'
 import { useIsProfileOwner } from '../hooks/useIsProfileOwner'
+import { useOwnHiddenSections } from '../hooks/useOwnHiddenSections'
 import MarkBookmarkSeen from '@/features/bookmarks/MarkBookmarkSeen'
 
 // Bookmarks display component for profile page
@@ -80,12 +81,20 @@ interface Props {
 }
 
 // Inner component uses useSearchParams — must be inside <Suspense>
-function ProfileCardInner({ profile, sections, categories = [], initialSectionId, bookmarks = [] }: Props) {
+function ProfileCardInner({ profile, sections: publicSections, categories: publicCategories = [], initialSectionId, bookmarks = [] }: Props) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const tabs = processProfileSections(sections)
+  // The owner also sees their "Only you" sections here; visitors never receive them
+  const isOwner = useIsProfileOwner(profile.user_id)
+  const hidden = useOwnHiddenSections(profile.id, isOwner)
+  const sections = hidden
+    ? [...publicSections, ...hidden.sections].sort((a, b) => a.position - b.position)
+    : publicSections
+  const categories = hidden ? hidden.categories : publicCategories
+
+  const tabs = processProfileSections(sections, !!hidden)
   
   // Add bookmarks tab if user has public bookmarks enabled
   const hasBookmarksTab = profile.bookmarks_public && bookmarks && bookmarks.length > 0
@@ -164,10 +173,12 @@ function ProfileCardInner({ profile, sections, categories = [], initialSectionId
 
   const [activeTabId, setActiveTabId] = useState<string>(resolveInitialSection)
 
-  // Owner-only "Edit this section" control (resolved client-side; see hook)
-  const isOwner = useIsProfileOwner(profile.user_id)
+  // A link to an "Only you" section can only be matched once it has loaded
+  useEffect(() => {
+    if (hidden) setActiveTabId(resolveInitialSection())
+  }, [hidden])
 
-  const activeTab = lookupTabs.find(t => t.id === activeTabId)
+  const activeTab = lookupTabs.find(t => t.id === activeTabId) || allTabs[0]
 
   // A section inside a category keeps its category's tab highlighted
   const parentCategory = categoryTabs.find((c) => c.sectionTabs.some((t) => t.id === activeTabId))
