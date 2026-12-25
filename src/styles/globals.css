@@ -177,6 +177,11 @@ html.lenis.lenis-scrolling iframe {
     background: linear-gradient(180deg, rgb(var(--page-top)), rgb(var(--page-bottom))) fixed rgb(var(--page-top));
   }
 
+  /* Popups and floating controls: follow the theme of the page they sit on. */
+  .theme-float {
+    background: linear-gradient(160deg, rgb(var(--raised)), rgb(var(--page-bottom)));
+  }
+
   .theme-tile {
     background-image: linear-gradient(90deg, rgb(var(--tile-from)), rgb(var(--tile-to)));
   }

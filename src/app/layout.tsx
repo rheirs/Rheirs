@@ -1,3 +1,4 @@
+import MailDock from '@/features/mail/MailDock'
 import ViewerTheme from '@/features/theme/ViewerTheme'
 import UploadVerifyGate from '@/shared/components/UploadVerifyGate'
 import '@/styles/globals.css'
@@ -120,6 +121,7 @@ export default function RootLayout({
             <Navbar />
             {children}
             <FloatingAudioPlayer />
+            <MailDock />
             <UploadProgressBar />
             <UploadVerifyGate />
           </ToastProvider>

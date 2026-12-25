@@ -101,20 +101,10 @@ export default function GuestbookEditor({ block, sectionId, onUpdate }: Props) {
         />
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 text-xs text-gray-300">
-        <input
-          type="checkbox"
-          className="mt-0.5"
-          checked={block.content.guestbookAutoApprove === true}
-          onChange={(e) => onUpdate({ content: { ...block.content, guestbookAutoApprove: e.target.checked } })}
-        />
-        <span>
-          Show notes immediately
-          <span className="block text-gray-500">
-            Off by default: you approve each note first. Turning this on means notes appear without your review.
-          </span>
-        </span>
-      </label>
+      <p className="text-xs text-gray-400">
+        New messages are private and arrive in <a href="/dashboard/mail" className="underline">Mail</a>, where you can reply.
+        Any older public notes are listed below.
+      </p>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
 

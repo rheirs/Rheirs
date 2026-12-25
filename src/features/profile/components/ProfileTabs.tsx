@@ -114,6 +114,12 @@ export default function ProfileTabs({ tabs, activeTab, onTabChange }: Props) {
                 <Lock size={14} className="text-red-400" />
               )}
               {tab.title}
+              {tab.section?.visible === false && (
+                <span className="flex items-center gap-1 rounded border border-ink-line px-1.5 py-0.5 text-xs text-gray-400">
+                  <Lock size={10} aria-hidden="true" />
+                  Only you
+                </span>
+              )}
               {tab.isNSFW && (
                 <span className="flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded">
                   <ShieldAlert size={10} />

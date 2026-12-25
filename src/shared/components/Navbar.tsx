@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useEffect, useState, useRef } from 'react'
 import { getSupabaseBrowserClient } from '@/shared/lib/supabase-browser'
 import { LogOut, Menu, X, User, Settings, FileText, ChevronDown, EyeOff, Heart } from 'lucide-react'
+import MailLink from '@/features/mail/MailLink'
 import { useRouter, usePathname } from 'next/navigation'
 import { useToast } from './Toast'
 import UpdatedBadge, { useUpdatedBookmarkCount } from '@/features/bookmarks/UpdatedBadge'
@@ -132,6 +133,7 @@ export default function Navbar() {
               >
                 Dashboard
               </Link>
+              <MailLink className="text-gray-300 hover:text-white font-medium transition text-sm duration-200" />
               <Link
                 href="/bookmarks"
                 className="text-gray-300 hover:text-white font-medium transition text-sm duration-200"
@@ -262,6 +264,10 @@ export default function Navbar() {
                 >
                   Dashboard
                 </Link>
+                <MailLink
+                  className="block text-gray-300 hover:text-white font-medium transition text-sm duration-200 py-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                />
                 <Link
                   href="/bookmarks"
                   className="flex items-center gap-2 text-gray-300 hover:text-white font-medium transition text-sm duration-200 py-2"

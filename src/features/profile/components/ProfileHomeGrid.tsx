@@ -190,6 +190,9 @@ export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup
                 <div className="p-4">
                   <h3 className="font-medium text-white group-hover:text-blue-400 transition-colors line-clamp-1 pr-8">
                     {tab.title}
+                    {tab.section?.visible === false && (
+                      <span className="ml-2 align-middle text-xs font-normal text-gray-400">Only you</span>
+                    )}
                   </h3>
                   {!tab.isNSFW && count > 0 && (
                     <p className="text-xs text-gray-500 mt-1">

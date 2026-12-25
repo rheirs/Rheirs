@@ -17,17 +17,17 @@ export default function FloatingAudioPlayer() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-[100] animate-slideUp">
-      <div className="flex items-center gap-3 bg-gradient-to-br from-gray-900 to-black border border-gray-700 rounded-full px-4 py-3 shadow-2xl backdrop-blur-sm">
+    <div className="fixed bottom-4 left-4 z-[100] sm:bottom-6 sm:left-6 animate-slideUp">
+      <div className="flex items-center gap-3 theme-float border border-ink-line rounded-full px-2 py-2 sm:px-4 sm:py-3 shadow-2xl backdrop-blur-sm">
         {state.audioCoverUrl && (
           <img
             src={state.audioCoverUrl}
             alt="Album cover"
-            className="w-12 h-12 rounded-full object-cover shrink-0"
+            className="w-9 h-9 sm:w-12 sm:h-12 rounded-full object-cover shrink-0"
           />
         )}
 
-        <div className="flex flex-col min-w-0 max-w-[200px]">
+        <div className="hidden sm:flex flex-col min-w-0 max-w-[200px]">
           {state.audioTitle && (
             <div className="text-sm font-medium text-white truncate">
               {state.audioTitle}
@@ -41,7 +41,7 @@ export default function FloatingAudioPlayer() {
           {!state.audioTitle && !state.audioArtist && (
             <div className="text-sm text-gray-400">Playing audio...</div>
           )}
-          <div className="text-xs text-gray-600">
+          <div className="text-xs text-gray-500">
             {formatTime(state.currentTime)} / {formatTime(state.duration)}
           </div>
         </div>
