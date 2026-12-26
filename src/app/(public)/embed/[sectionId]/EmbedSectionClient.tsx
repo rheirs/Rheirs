@@ -12,7 +12,7 @@ import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
 import MusicBlock from '@/features/sections/components/blocks/MusicBlock'
 import ThoughtsBlock from '@/features/sections/components/blocks/ThoughtsBlock'
 import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
-import GuestbookBlock from '@/features/sections/components/blocks/GuestbookBlock'
+import MailboxBlock from '@/features/sections/components/blocks/MailboxBlock'
 import { ExternalLink } from 'lucide-react'
 import LockedBlock from '@/features/sections/components/LockedBlock'
 import { useUnlockedBlocks } from '@/features/sections/hooks/useUnlockedBlocks'
@@ -108,8 +108,8 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
                   return <MusicBlock key={block.id} block={block} />
                 case 'embed':
                   return <EmbedBlock key={block.id} block={block} />
-                case 'guestbook':
-                  return <GuestbookBlock key={block.id} block={block} sectionId={section.id} />
+                case 'mailbox':
+                  return <MailboxBlock key={block.id} block={block} sectionId={section.id} />
                 default:
                   return null
               }

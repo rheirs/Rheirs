@@ -107,7 +107,7 @@ export default function MailPanel({ me }: { me: string }) {
         {threads === null ? (
           <p className="p-4 text-sm text-gray-500">Loading…</p>
         ) : threads.length === 0 ? (
-          <p className="p-4 text-sm text-gray-500">No mail yet. Guestbook messages and replies arrive here.</p>
+          <p className="p-4 text-sm text-gray-500">No mail yet. Mailbox messages and replies arrive here.</p>
         ) : (
           <ul className="divide-y divide-ink-line">
             {threads.map((t) => (

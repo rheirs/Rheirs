@@ -15,7 +15,7 @@ import {
   ThoughtsBlock,
   EmbedBlock,
 } from './blocks'
-import GuestbookBlock from './blocks/GuestbookBlock'
+import MailboxBlock from './blocks/MailboxBlock'
 import LockedBlock from './LockedBlock'
 import { useUnlockedBlocks } from '../hooks/useUnlockedBlocks'
 
@@ -26,7 +26,7 @@ interface Props {
 
 /**
  * Every block of a page, in order, for the full-page views (/username/page and /s/id).
- * Handles locked blocks (placeholders until a visitor enters the code) and guestbooks,
+ * Handles locked blocks (placeholders until a visitor enters the code) and mailboxes,
  * which need to be client components even when the page itself is rendered on the server.
  */
 export default function BlockList({ sectionId, blocks }: Props) {
@@ -64,8 +64,8 @@ export default function BlockList({ sectionId, blocks }: Props) {
             return <MusicBlock key={block.id} block={block} />
           case 'embed':
             return <EmbedBlock key={block.id} block={block} />
-          case 'guestbook':
-            return <GuestbookBlock key={block.id} block={block} sectionId={sectionId} />
+          case 'mailbox':
+            return <MailboxBlock key={block.id} block={block} sectionId={sectionId} />
           default:
             return null
         }

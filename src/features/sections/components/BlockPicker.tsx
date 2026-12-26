@@ -71,9 +71,9 @@ const BLOCK_OPTIONS = [
     icon: Code2,
   },
   {
-    type: 'guestbook' as const,
-    label: 'Guestbook',
-    description: 'Visitors can leave a short note',
+    type: 'mailbox' as const,
+    label: 'Mailbox',
+    description: 'Visitors can send you a private message',
     icon: MessageSquare,
   },
 ]

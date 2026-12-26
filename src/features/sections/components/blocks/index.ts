@@ -10,4 +10,4 @@ export { default as MusicBlock } from './MusicBlock'
 export { default as ThoughtsBlock } from './ThoughtsBlock'
 
 export { default as EmbedBlock } from './EmbedBlock'
-export { default as GuestbookBlock } from './GuestbookBlock'
+export { default as MailboxBlock } from './MailboxBlock'

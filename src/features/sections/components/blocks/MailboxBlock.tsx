@@ -8,12 +8,12 @@ import { db, MAIL_EVENT } from '@/features/mail/mail'
 interface Props { block: Block; sectionId: string }
 
 /** A private letterbox: a signed-in visitor writes, and both sides carry on in Mail. */
-export default function GuestbookBlock({ block, sectionId }: Props) {
+export default function MailboxBlock({ block, sectionId }: Props) {
   const [who, setWho] = useState<'loading' | 'out' | 'owner' | 'visitor'>('loading')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null)
-  const prompt = block.content.guestbookPrompt?.trim() || 'Leave a note'
+  const prompt = block.content.mailboxPrompt?.trim() || 'Send me a message'
 
   useEffect(() => {
     const check = async () => {
@@ -38,7 +38,7 @@ export default function GuestbookBlock({ block, sectionId }: Props) {
   }
 
   return (
-    <section aria-label="Guestbook" className="ui-card space-y-3 p-5">
+    <section aria-label="Mailbox" className="ui-card space-y-3 p-5">
       <h3 className="text-lg font-serif">{prompt}</h3>
       {who === 'out' && (
         <p className="text-sm text-gray-400"><Link href="/login" className="underline">Sign in</Link> to send a private message.</p>

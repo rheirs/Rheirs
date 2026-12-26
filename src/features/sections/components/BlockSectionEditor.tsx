@@ -7,7 +7,7 @@ import { Section, Block } from '@/shared/lib/types'
 import { SectionEdit } from '@/features/sections/hooks/useSections'
 import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
-import GuestbookEditor from './GuestbookEditor'
+import MailboxEditor from './MailboxEditor'
 import VisibilitySelect from './VisibilitySelect'
 import MusicEditor from './MusicEditor'
 import ThoughtsEditor from './ThoughtsEditor'
@@ -670,7 +670,7 @@ function BlockEditor({
         </div>
       </div>
 
-      {locksAvailable && block.type !== 'divider' && block.type !== 'guestbook' && (
+      {locksAvailable && block.type !== 'divider' && block.type !== 'mailbox' && (
         <div className="space-y-2 rounded-lg border border-ink-line bg-ink-field/50 px-3 py-2.5">
           <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-300">
             <input
@@ -718,7 +718,7 @@ function BlockEditor({
         </div>
       )}
 
-      {block.type === 'guestbook' && <GuestbookEditor block={block} sectionId={sectionId} onUpdate={onUpdate} />}
+      {block.type === 'mailbox' && <MailboxEditor block={block} onUpdate={onUpdate} />}
 
       {block.type === 'thoughts' && <ThoughtsEditor block={block} onUpdate={onUpdate} />}
 
@@ -1983,8 +1983,8 @@ function getDefaultContent(type: Block['type']): Block['content'] {
       return {}
     case 'embed':
       return { embedUrl: '', embedType: 'generic', aspectRatio: '16/9', height: 400 }
-    case 'guestbook':
-      return { guestbookPrompt: '', guestbookAutoApprove: false }
+    case 'mailbox':
+      return { mailboxPrompt: '' }
     default:
       return {}
   }

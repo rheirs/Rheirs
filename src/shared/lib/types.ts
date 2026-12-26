@@ -115,15 +115,14 @@ export type BlockType =
   | 'music'
   | 'thoughts'
   | 'embed'
-  | 'guestbook'
+  | 'mailbox'
 
 export interface BlockContent {
   text?: string
 
-  // Guestbook block (migration 058). The notes themselves live in guestbook_notes, not here.
-  guestbookPrompt?: string
+  // Mailbox block: messages live in mail_threads, not here
+  mailboxPrompt?: string
   /** Show notes at once. Off (the default) means the owner approves each note first. */
-  guestbookAutoApprove?: boolean
 
   image?: {
     url: string
