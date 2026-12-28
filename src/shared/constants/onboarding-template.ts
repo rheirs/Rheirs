@@ -1,116 +1,40 @@
-import { Block } from '@/shared/lib/types'
+import type { Block } from '@/shared/lib/types'
 
-export const TEMPLATE_GALLERY_IMAGES = [
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543715321-5e581659.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543712243-1c10c902.jpg',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543604179-6bcbba8e.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543607120-2a42cf33.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543608489-bbc811c5.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543610777-8721c8f9.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1786543605072-768da110.webp',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1787473989711-99405ea6.jpg',
-  'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/30bb4d9f-a94c-452e-9807-3c9419589c0d/gallery/1787473985793-2cda87a5.webp',
-]
-
-export function createOnboardingBlocks(): Block[] {
-  return [
+/**
+ * The private page every new account starts with. It uses no remote images or songs,
+ * so nothing in it can go dead. Each block shows one thing a page can do.
+ */
+function createOnboardingBlocks(): Block[] {
+  const now = new Date().toISOString()
+  const blocks: Array<Pick<Block, 'type' | 'content'>> = [
     {
-      id: crypto.randomUUID(),
       type: 'text',
-      position: 0,
       content: {
-        text: `**Welcome to Rheirs!** 🎨\n\nRheirs is a platform for showcasing your work: art, photography, projects, and more. Build beautiful pages with text, images, galleries, music, and more. Share your unique profile with the world!\n\nThis is a sample section to get you started. Feel free to edit, delete, or create your own sections.`,
+        text: '**This is your first page.** Only you can see it until you set it to Everyone.\n\nPress **Edit this page** to change anything here, or delete it and start your own.',
       },
     },
-
+    { type: 'divider', content: {} },
     {
-      id: crypto.randomUUID(),
-      type: 'links',
-      position: 1,
+      type: 'journal',
       content: {
-        links: [
-          {
-            title: 'Dashboard',
-            url: 'https://rheirs.app/dashboard',
-            icon: 'layout-dashboard',
-          },
-          {
-            title: 'Gallery',
-            url: 'https://rheirs.app/creators',
-            icon: 'image',
-          },
-          {
-            title: 'Terms of Service',
-            url: 'https://rheirs.app/terms',
-            icon: 'file-text',
-          },
-          {
-            title: 'August (Developer)',
-            url: 'https://rheirs.app/august',
-            icon: 'user',
-          },
+        entries: [
+          { id: 't_welcome', createdAt: now, text: 'A journal keeps dated entries. Write a few lines, add up to 4 pictures, or both.' },
         ],
       },
     },
-
     {
-      id: crypto.randomUUID(),
       type: 'quote',
-      position: 2,
-      content: {
-        quote: 'Have questions or feedback? We\'d love to hear from you!',
-        author: 'Koregous@gmail.com',
-        quoteStyle: 'card',
-      },
+      content: { quote: 'Put here whatever you would like people to remember.', author: 'You', quoteStyle: 'minimal' },
     },
-
-    {
-      id: crypto.randomUUID(),
-      type: 'divider',
-      position: 3,
-      content: {
-        dividerStyle: 'gradient',
-        spacing: 'medium',
-      },
-    },
-
-    {
-      id: crypto.randomUUID(),
-      type: 'audio',
-      position: 4,
-      content: {
-        audioUrl: 'https://mp3tourl.com/audio/1787473340592-8e330555-5292-4907-8fca-acfa9fb03e6c.mp3',
-        audioTitle: 'Wolf (Acoustic)',
-        audioArtist: 'Skott',
-        audioCoverUrl: 'https://pub-1c2bb88bc39043e8a2e34708801df0ce.r2.dev/roomlet/1d7f46a6-a331-4e94-805b-41264b049696/gallery/1787473429302-754f48a6.webp',
-        audioAutoPlay: false,
-        loop: false,
-        volume: 0.7,
-      },
-    },
-
-    {
-      id: crypto.randomUUID(),
-      type: 'gallery',
-      position: 5,
-      content: {
-        images: TEMPLATE_GALLERY_IMAGES.map((url, index) => ({
-          url,
-          caption: `Sample Image ${index + 1}`,
-          altText: `Sample gallery image ${index + 1}`,
-        })),
-        columns: 3,
-        aspectRatio: '1/1',
-        sortOrder: 'newest',
-      },
-    },
+    { type: 'mailbox', content: { mailboxPrompt: 'Send me a message' } },
   ]
+  return blocks.map((block, position) => ({ ...block, id: `welcome_${position}`, position }))
 }
 
 export function createOnboardingSection(profileId: string) {
   return {
     profile_id: profileId,
-    title: 'Welcome to Rheirs',
+    title: 'Start here',
     blocks: createOnboardingBlocks(),
     position: 0,
     visible: false,

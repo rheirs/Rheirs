@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Lock, ShieldAlert, Image as ImageIcon, ChevronRight, Heart } from 'lucide-react'
+import { Lock, ShieldAlert, ChevronRight, Heart } from 'lucide-react'
 import { useToast } from '@/shared/components/Toast'
 import { Section } from '@/shared/lib/types'
 import { countSectionItems, getSectionCover } from '@/shared/lib/profile-listing'
@@ -178,7 +178,12 @@ export default function ProfileHomeGrid({ tabs, groups = [], onOpen, onOpenGroup
                   ) : tab.isNSFW ? (
                     <Lock className="w-10 h-10 text-red-400/70" />
                   ) : (
-                    <ImageIcon className="w-10 h-10 text-gray-600" />
+                    <span
+                      className="absolute inset-0 flex items-center justify-center p-3 text-center font-serif text-base leading-snug text-white sm:text-lg"
+                      style={{ background: 'linear-gradient(135deg, rgb(var(--tile-from)), rgb(var(--tile-to)))' }}
+                    >
+                      <span aria-hidden="true" className="line-clamp-3">{tab.title}</span>
+                    </span>
                   )}
                   {tab.isNSFW && (
                     <div className="absolute top-2 right-2 flex items-center gap-0.5 text-xs px-1.5 py-0.5 bg-red-500/20 border border-red-500/30 rounded text-red-300">

@@ -9,8 +9,9 @@ import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import MailboxEditor from './MailboxEditor'
 import VisibilitySelect from './VisibilitySelect'
+import LongTextArea from './LongTextArea'
 import MusicEditor from './MusicEditor'
-import ThoughtsEditor from './ThoughtsEditor'
+import JournalEditor from './JournalEditor'
 import MinorUpdateToggle from './MinorUpdateToggle'
 import { useBlockLocksAvailable } from '../hooks/useBlockLocksAvailable'
 import { MAX_CODE_LENGTH, MIN_CODE_LENGTH, hasValidCode, isLockPending } from '@/shared/lib/block-locks'
@@ -720,17 +721,15 @@ function BlockEditor({
 
       {block.type === 'mailbox' && <MailboxEditor block={block} onUpdate={onUpdate} />}
 
-      {block.type === 'thoughts' && <ThoughtsEditor block={block} onUpdate={onUpdate} />}
+      {block.type === 'journal' && <JournalEditor block={block} onUpdate={onUpdate} upload={handleImageUpload} />}
 
       {block.type === 'music' && <MusicEditor block={block} onUpdate={onUpdate} />}
 
       {block.type === 'text' && (
-        <textarea
+        <LongTextArea
           value={block.content.text || ''}
-          onChange={(e) => onUpdate({ content: { ...block.content, text: e.target.value } })}
-          className="ui-field resize-none font-mono text-xs"
-          rows={3}
-          placeholder="Enter text (supports **bold**, *italic*, [links](url))"
+          onChange={(text) => onUpdate({ content: { ...block.content, text } })}
+          placeholder="Write here (supports **bold**, *italic*, [links](url))"
         />
       )}
 
@@ -1975,8 +1974,8 @@ function getDefaultContent(type: Block['type']): Block['content'] {
       return { links: [] }
     case 'audio':
       return { audioUrl: '', audioCoverUrl: '', audioTitle: '', audioArtist: '', audioAutoPlay: false, loop: false, volume: 0.7 }
-    case 'thoughts':
-      return { thoughts: [] }
+    case 'journal':
+      return { entries: [] }
     case 'music':
       return { tracks: [] }
     case 'divider':

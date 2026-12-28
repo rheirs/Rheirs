@@ -1,3 +1,4 @@
+import { themeCard } from '@/shared/lib/og-card'
 import { getPreviewImage } from '@/shared/lib/block-media'
 import { ImageResponse } from 'next/og'
 import { getSupabaseClient } from '@/shared/lib/supabase'
@@ -120,7 +121,7 @@ export async function GET(
       } catch (fetchError) {
         console.error('[Section OG] Image fetch failed:', fetchError)
         // Continue to fallback instead of using broken image
-        return generateFallbackImage(section, banner, name)
+        return themeCard(section.title, name, profileData)
       }
       
       return new ImageResponse(
@@ -207,7 +208,7 @@ export async function GET(
       }
     }
 
-    return generateFallbackImage(section, banner, name)
+    return themeCard(section.title, name, profileData)
   } catch (error) {
     console.error('[Section OG] Error generating image:', error)
 
@@ -233,76 +234,4 @@ export async function GET(
       { width: 1200, height: 630 }
     )
   }
-}
-
-// Helper function to generate fallback images
-function generateFallbackImage(section: any, banner: string | null, name: string) {
-  // Fallback: use profile banner (but check if it's WebP)
-  if (banner) {
-    const isWebP = banner.toLowerCase().includes('.webp')
-    
-    if (!isWebP) {
-      console.log('[Section OG] Using banner fallback (non-WebP)')
-      return new ImageResponse(
-        (
-          <div
-            style={{
-              width: '100%',
-              height: '100%',
-              display: 'flex',
-              position: 'relative',
-            }}
-          >
-            <img
-              src={banner}
-              alt=""
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-              }}
-            />
-          </div>
-        ),
-        { width: 1200, height: 630 }
-      )
-    } else {
-      // Banner is WebP - skip to generated card
-      console.log('[Section OG] Banner is WebP, skipping to generated card')
-    }
-  }
-
-  // Ultimate fallback: generated card
-  console.log('[Section OG] Using generated card fallback')
-  return new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)',
-          color: '#fff',
-          padding: '80px',
-        }}
-      >
-        <div style={{ fontSize: '72px', fontWeight: 800, marginBottom: '24px', textAlign: 'center' }}>
-          {section.title}
-        </div>
-        <div
-          style={{
-            fontSize: '32px',
-            color: '#9ca3af',
-            textAlign: 'center',
-          }}
-        >
-          by {name}
-        </div>
-      </div>
-    ),
-    { width: 1200, height: 630 }
-  )
 }
