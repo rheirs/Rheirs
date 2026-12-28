@@ -12,7 +12,7 @@ import {
   LinksBlock,
   AudioBlock,
   MusicBlock,
-  ThoughtsBlock,
+  JournalBlock,
   EmbedBlock,
 } from './blocks'
 import MailboxBlock from './blocks/MailboxBlock'
@@ -58,8 +58,8 @@ export default function BlockList({ sectionId, blocks }: Props) {
             return <LinksBlock key={block.id} block={block} />
           case 'audio':
             return <AudioBlock key={block.id} block={block} />
-          case 'thoughts':
-            return <ThoughtsBlock key={block.id} block={block} />
+          case 'journal':
+            return <JournalBlock key={block.id} block={block} />
           case 'music':
             return <MusicBlock key={block.id} block={block} />
           case 'embed':

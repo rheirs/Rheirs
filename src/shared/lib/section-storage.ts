@@ -5,6 +5,7 @@
  * Used for quota tracking when sections are deleted or edited.
  */
 
+import { journalImages } from './journal'
 import { Block } from './types'
 
 /**
@@ -119,6 +120,10 @@ export function extractFileUrls(blocks: Block[]): string[] {
         }
         break
       }
+
+      case 'journal':
+        urls.push(...journalImages(block))
+        break
 
       case 'audio': {
         const url = block.content?.audioUrl

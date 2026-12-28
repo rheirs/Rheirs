@@ -5,6 +5,7 @@
  * Separates SFW and NSFW sections for proper tab display.
  */
 
+import { journalImages } from '@/shared/lib/journal'
 import { Section } from '@/shared/lib/types'
 
 export interface ProfileSectionTab {
@@ -69,6 +70,8 @@ export function getSectionPreviewImages(section: Section): string[] {
         }
         break
     }
+
+    if (block.type === 'journal') images.push(...journalImages(block))
 
     // Limit to first 3 images
     if (images.length >= 3) break

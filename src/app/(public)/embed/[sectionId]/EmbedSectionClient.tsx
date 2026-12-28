@@ -10,7 +10,7 @@ import DividerBlock from '@/features/sections/components/blocks/DividerBlock'
 import LinksBlock from '@/features/sections/components/blocks/LinksBlock'
 import AudioBlock from '@/features/sections/components/blocks/AudioBlock'
 import MusicBlock from '@/features/sections/components/blocks/MusicBlock'
-import ThoughtsBlock from '@/features/sections/components/blocks/ThoughtsBlock'
+import JournalBlock from '@/features/sections/components/blocks/JournalBlock'
 import EmbedBlock from '@/features/sections/components/blocks/EmbedBlock'
 import MailboxBlock from '@/features/sections/components/blocks/MailboxBlock'
 import { ExternalLink } from 'lucide-react'
@@ -102,8 +102,8 @@ export default function EmbedSectionClient({ section, creator, theme }: Props) {
                   return <LinksBlock key={block.id} block={block} />
                 case 'audio':
                   return <AudioBlock key={block.id} block={block} />
-                case 'thoughts':
-                  return <ThoughtsBlock key={block.id} block={block} />
+                case 'journal':
+                  return <JournalBlock key={block.id} block={block} />
                 case 'music':
                   return <MusicBlock key={block.id} block={block} />
                 case 'embed':

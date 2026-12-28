@@ -1,3 +1,4 @@
+import { journalImages } from './journal'
 /**
  * One place that knows where each block type keeps its images.
  * Blocks come from JSON, so every field is treated as optional.
@@ -15,6 +16,8 @@ function blockImageUrls(block: AnyBlock): string[] {
     urls = [content.image?.url || content.url]
   } else if ((block.type === 'gallery' || block.type === 'carousel') && Array.isArray(content.images)) {
     urls = content.images.map((img: any) => (typeof img === 'string' ? img : img?.url))
+  } else if (block.type === 'journal') {
+    urls = journalImages(block as any)
   }
   return urls.filter((url): url is string => typeof url === 'string' && url !== '')
 }

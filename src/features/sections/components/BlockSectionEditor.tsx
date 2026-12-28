@@ -9,7 +9,6 @@ import { slugify } from '@/shared/lib/slug'
 import BlockPicker from './BlockPicker'
 import MailboxEditor from './MailboxEditor'
 import VisibilitySelect from './VisibilitySelect'
-import LongTextArea from './LongTextArea'
 import MusicEditor from './MusicEditor'
 import JournalEditor from './JournalEditor'
 import MinorUpdateToggle from './MinorUpdateToggle'
@@ -726,10 +725,12 @@ function BlockEditor({
       {block.type === 'music' && <MusicEditor block={block} onUpdate={onUpdate} />}
 
       {block.type === 'text' && (
-        <LongTextArea
+        <textarea
           value={block.content.text || ''}
-          onChange={(text) => onUpdate({ content: { ...block.content, text } })}
-          placeholder="Write here (supports **bold**, *italic*, [links](url))"
+          onChange={(e) => onUpdate({ content: { ...block.content, text: e.target.value } })}
+          className="ui-field resize-none font-mono text-xs"
+          rows={3}
+          placeholder="Enter text (supports **bold**, *italic*, [links](url))"
         />
       )}
 

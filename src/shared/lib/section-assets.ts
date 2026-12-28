@@ -3,6 +3,7 @@
  * Used for cascade deletion when sections are removed.
  */
 
+import { journalImages } from './journal'
 import { Block, Section } from './types'
 
 /**
@@ -42,6 +43,10 @@ export function extractStorageUrls(section: Section): string[] {
             }
           }
         }
+        break
+
+      case 'journal':
+        urls.push(...journalImages(block))
         break
 
       case 'audio':

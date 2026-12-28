@@ -53,9 +53,9 @@ const BLOCK_OPTIONS = [
     icon: Link,
   },
   {
-    type: 'thoughts' as const,
-    label: 'Thoughts',
-    description: 'Short dated posts, newest or oldest first',
+    type: 'journal' as const,
+    label: 'Journal',
+    description: 'Dated entries with words and photos',
     icon: MessageCircle,
   },
   {

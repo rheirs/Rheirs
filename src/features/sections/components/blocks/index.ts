@@ -7,7 +7,7 @@ export { default as DividerBlock } from './DividerBlock'
 export { default as LinksBlock } from './LinksBlock'
 export { default as AudioBlock } from './AudioBlock'
 export { default as MusicBlock } from './MusicBlock'
-export { default as ThoughtsBlock } from './ThoughtsBlock'
+export { default as JournalBlock } from './JournalBlock'
 
 export { default as EmbedBlock } from './EmbedBlock'
 export { default as MailboxBlock } from './MailboxBlock'

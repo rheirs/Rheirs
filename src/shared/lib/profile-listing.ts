@@ -88,8 +88,11 @@ export function countSectionItems(blocks: Block[] | null | undefined): number {
           count += content.images.filter((img) => img?.url).length
         }
         break
-      case 'thoughts':
-        for (const thought of content.thoughts || []) characters += writingLength(thought.text)
+      case 'journal':
+        for (const entry of content.entries || []) {
+          characters += writingLength(entry.text)
+          count += entry.images?.filter((i) => i?.url).length || 0
+        }
         break
       case 'music':
         count += content.tracks?.length || 0

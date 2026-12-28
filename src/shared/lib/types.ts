@@ -113,7 +113,7 @@ export type BlockType =
   | 'links'
   | 'audio'
   | 'music'
-  | 'thoughts'
+  | 'journal'
   | 'embed'
   | 'mailbox'
 
@@ -162,8 +162,8 @@ export interface BlockContent {
   // Music block: songs from streaming services (see shared/lib/music)
   tracks?: import('./music').MusicTrack[]
 
-  // Thoughts block: short dated posts
-  thoughts?: Array<{ id: string; text: string; createdAt: string; editedAt?: string }>
+  // Journal block: dated entries, each with up to 4 pictures
+  entries?: Array<{ id: string; text: string; createdAt: string; editedAt?: string; images?: Array<{ url: string }> }>
 
   audioUrl?: string
   audioTitle?: string
